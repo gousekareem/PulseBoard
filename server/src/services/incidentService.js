@@ -1,3 +1,4 @@
+
 const Incident = require('../models/Incident');
 const Service = require('../models/Service');
 const User = require('../models/User');
@@ -32,7 +33,6 @@ async function syncServiceStatus(serviceId) {
 const populateAll = (q) =>
   q.populate('service', 'name environment status').populate('assignee', 'name email').populate('createdBy', 'name email').populate('timeline.author', 'name');
 
-// The list view omits the timeline, so it must not populate timeline authors.
 const populateList = (q) =>
   q.populate('service', 'name environment status').populate('assignee', 'name email').populate('createdBy', 'name email');
 
@@ -60,6 +60,13 @@ async function getById(id) {
   return inc;
 }
 
+// Shared lookup for operations that need a mutable incident document.
+async function findIncidentOrThrow(id) {
+  const inc = await Incident.findById(id);
+  if (!inc) throw AppError.notFound('Incident not found');
+  return inc;
+}
+
 async function create(data, user) {
   if (!(await Service.exists({ _id: data.service }))) throw AppError.badRequest('Service does not exist');
   if (data.assignee && !(await User.exists({ _id: data.assignee }))) throw AppError.badRequest('Assignee does not exist');
@@ -73,8 +80,7 @@ async function create(data, user) {
 }
 
 async function update(id, data) {
-  const inc = await Incident.findById(id);
-  if (!inc) throw AppError.notFound('Incident not found');
+  const inc = await findIncidentOrThrow(id);
   if (data.assignee && !(await User.exists({ _id: data.assignee }))) throw AppError.badRequest('Assignee does not exist');
   Object.assign(inc, data);
   await inc.save();
@@ -95,8 +101,7 @@ async function applyStatus(inc, status, message, user) {
 }
 
 async function addUpdate(id, { message, status }, user) {
-  const inc = await Incident.findById(id);
-  if (!inc) throw AppError.notFound('Incident not found');
+  const inc = await findIncidentOrThrow(id);
   if (inc.status === 'resolved' && !status) throw AppError.conflict('Incident is resolved; reopen it to add updates');
   await applyStatus(inc, status || inc.status, message, user);
   await inc.save();
@@ -105,8 +110,7 @@ async function addUpdate(id, { message, status }, user) {
 }
 
 async function resolve(id, { message } = {}, user) {
-  const inc = await Incident.findById(id);
-  if (!inc) throw AppError.notFound('Incident not found');
+  const inc = await findIncidentOrThrow(id);
   if (inc.status === 'resolved') throw AppError.conflict('Incident is already resolved');
   await applyStatus(inc, 'resolved', message || 'Incident resolved', user);
   await inc.save();

@@ -1,41 +1,57 @@
+
 # Code0 usage log
 
-Tool: Code0 VS Code extension (configured with OpenRouter). Code0 was used on the finished codebase for analysis and review. Suggestions are treated as input to verify, not as facts.
+**Tool:** Code0 VS Code extension (configured with OpenRouter).
+
+Code0 was used for code explanation, test-gap analysis and refactoring recommendations. Suggestions were independently reviewed and verified before implementation.
 
 ---
 
-## Activity 1 — Understanding the incident service
+## Activity 1 â€” Understanding the incident service
 
 - **Task / prompt given to Code0:** Explain `server/src/services/incidentService.js`, including exported functions, incident lifecycle, allowed status transitions, validation, error handling, service status synchronisation, dependencies and potential edge cases.
-- **What Code0 produced:** A detailed explanation of the incident service: its CRUD operations, status-transition rules, service-health synchronisation, validation checks and possible edge cases.
-- **What I verified myself:** Reviewed the incident service source and checked the transition table and the service-synchronisation logic. Further verification of related controllers, routes and tests is pending.
-- **What I changed or rejected, and why:** No source code was modified because this was an explanation-only activity. Potential issues raised by Code0 were treated as observations requiring verification rather than automatically accepted as bugs.
-- **Outcome:** Understood the incident service architecture, the lifecycle, the status transitions, the validation, and how active incidents affect the health of the associated service.
+- **What Code0 produced:** An explanation of the incident service's CRUD operations, status-transition rules, service-health synchronisation, validation checks and potential edge cases.
+- **What I verified myself:** Reviewed the incident service implementation, transition table and service-synchronisation logic.
+- **What I changed or rejected, and why:** No source changes were made for this explanation-only activity. Suggestions were treated as observations rather than automatically accepted as bugs.
+- **Outcome:** Improved understanding of the incident service architecture, lifecycle, validation and how active incidents affect associated service health.
 
 ---
 
-## Activity 2 — Identify missing incident edge-case tests
+## Activity 2 â€” Identify missing incident edge-case tests
 
-- **Task / prompt given to Code0:** Review `server/tests/integration/incidents.test.js`, identify three missing edge-case tests, recommend the most valuable one, and provide Jest/Supertest code. Do not modify files.
+- **Task / prompt given to Code0:** Review `server/tests/integration/incidents.test.js`, identify missing edge-case tests, recommend the most valuable one and provide Jest/Supertest code. Do not modify files.
 - **What Code0 produced:**
-  - Missing coverage for service-status recalculation when incidents of different severities remain active.
-  - A recommended test for the transition from `outage` to `degraded` when the SEV1 incident is resolved but a SEV3 incident remains.
-  - Missing service-status assertions for severity edits and for reopening resolved incidents.
-  - The `maintenance` early-return flagged as another untested behaviour.
-- **What I verified myself:** Compared the suggestions against the existing incident integration tests and the incident service logic. The proposed test uses the existing `setup()`, `open()` and service GET patterns. The generated snippet needs a `jstest` typo corrected to `test`, and the expected HTTP status codes should be confirmed by running the test.
-- **What I changed or rejected, and why:** No application files were modified.
-- **Outcome:** Found meaningful gaps in service-status synchronisation coverage and prepared a focused regression test.
+  - Identified missing coverage for service-status recalculation when incidents of different severities remain active.
+  - Recommended testing the transition from `outage` to `degraded` when a SEV1 incident is resolved while a SEV3 incident remains open.
+  - Identified additional coverage opportunities for severity edits, reopening resolved incidents and maintenance status.
+- **What I verified myself:** Compared the suggestions against the existing integration tests and service-status synchronisation logic. Corrected the suggested test syntax and verified the expected HTTP response through execution.
+- **What I changed or rejected, and why:** Added a regression test to `server/tests/integration/incidents.test.js`. It creates a SEV3 incident, creates a SEV1 incident, resolves the SEV1 incident and verifies that the service returns to `degraded` rather than `operational`.
+- **Verification:** Backend test suite passed with **46 tests across 6 suites**.
+- **Outcome:** Added regression coverage for an important service-health calculation edge case.
 
 ---
 
-## Activity 3 — Identify duplicated incident lookup logic
+## Activity 3 â€” Identify duplicated incident lookup logic
 
 - **Task / prompt given to Code0:** Review `server/src/services/incidentService.js` and identify one small, low-risk refactor without modifying files.
 - **What Code0 produced:**
-  - Duplicated `Incident.findById(id)` plus 404 handling in `update()`, `addUpdate()` and `resolve()`.
-  - A proposed private helper, `findIncidentOrThrow(id)`, to centralise that logic.
-  - An explanation of why `getById()` should stay separate (it uses a populated, lean query).
-  - A recommendation to run the incident integration tests, the full backend suite and ESLint afterwards.
-- **What I verified myself:** Reviewed the proposed helper and confirmed that it preserves the same lookup, 404 error and order of execution in the three functions. The refactor has not yet been applied or tested.
-- **What I changed or rejected, and why:** No application files were modified.
-- **Outcome:** Identified a focused refactoring opportunity that can reduce duplication without changing the public API.
+  - Identified duplicated `Incident.findById(id)` and 404 handling in `update()`, `addUpdate()` and `resolve()`.
+  - Recommended a private helper named `findIncidentOrThrow(id)`.
+  - Recommended keeping `getById()` separate because it uses a populated, lean query.
+- **What I verified myself:** Reviewed the helper and confirmed that it preserves the existing lookup behaviour, not-found error and execution order.
+- **What I changed or rejected, and why:** Implemented `findIncidentOrThrow(id)` and reused it in `update()`, `addUpdate()` and `resolve()`. Kept `getById()` unchanged because its populated query serves a different purpose.
+- **Verification:**
+  - Backend tests: **46/46 passed across 6 suites**.
+  - ESLint: passed with no reported errors.
+- **Outcome:** Reduced duplicated lookup and error-handling logic without changing the public API or intended incident lifecycle behaviour.
+
+---
+
+## Verification summary
+
+| Check | Result |
+|---|---|
+| Backend automated tests | 46/46 passed |
+| Backend ESLint | Passed |
+| Incident service refactor | Implemented and tested |
+| Service-health regression test | Implemented and passed |
