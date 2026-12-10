@@ -1,4 +1,4 @@
-import { Children, cloneElement, useId } from 'react';
+import { Children, cloneElement, useEffect, useId } from 'react';
 import { STATUS_STYLES, SEVERITY_STYLES } from '../utils/format';
 
 export const StatusBadge = ({ status }) => (
@@ -30,6 +30,11 @@ export const EmptyState = ({ title, hint, action }) => (
 );
 
 export function Modal({ title, onClose, children }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose();
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
   return (
     <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label={title}>
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-lg bg-white p-5 shadow-xl">

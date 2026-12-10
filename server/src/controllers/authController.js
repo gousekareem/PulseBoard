@@ -5,7 +5,7 @@ const { COOKIE } = require('../middleware/auth');
 const cookieOpts = () => ({
   httpOnly: true,
   sameSite: 'lax',
-  secure: env.nodeEnv === 'production',
+  secure: env.cookieSecure,
   maxAge: 7 * 24 * 3600 * 1000,
 });
 

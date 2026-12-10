@@ -15,6 +15,7 @@ const openapi = require('./docs/openapi');
 
 const app = express();
 app.disable('x-powered-by');
+if (env.trustProxy) app.set('trust proxy', env.trustProxy);
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({ origin: env.clientOrigin, credentials: true }));
 app.use(compression());

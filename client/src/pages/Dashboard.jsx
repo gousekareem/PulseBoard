@@ -4,7 +4,9 @@ import { useQuery } from '@tanstack/react-query';
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { metricsApi } from '../api/endpoints';
 import { formatDuration } from '../utils/format';
-import { ErrorState, Skeleton, StatusBadge, EmptyState } from '../components/ui';
+import { ErrorState, Skeleton, StatusBadge, EmptyState, SeverityBadge } from '../components/ui';
+import StatusBanner from '../components/StatusBanner';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 const Stat = ({ label, value, tone = '' }) => (
   <div className="card">
@@ -14,6 +16,7 @@ const Stat = ({ label, value, tone = '' }) => (
 );
 
 export default function Dashboard() {
+  usePageTitle('Dashboard');
   const [days, setDays] = useState(30);
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ['overview', days],
@@ -37,6 +40,7 @@ export default function Dashboard() {
 
       {data && (
         <>
+          <StatusBanner counts={data.statusCounts} />
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
             <Stat label="Services" value={data.totals.services} />
             <Stat label="Open incidents" value={data.totals.openIncidents} tone={data.totals.openIncidents ? 'text-red-600' : 'text-emerald-600'} />
@@ -65,7 +69,7 @@ export default function Dashboard() {
               <ul className="space-y-2 text-sm">
                 {['SEV1', 'SEV2', 'SEV3'].map((s) => (
                   <li key={s} className="flex items-center justify-between">
-                    <Link className="text-indigo-600 hover:underline" to={`/incidents?severity=${s}&status=open`}>{s}</Link>
+                    <Link className="hover:opacity-80" to={`/incidents?severity=${s}&status=open`} aria-label={`Open ${s} incidents`}><SeverityBadge severity={s} /></Link>
                     <span className="font-semibold">{data.openBySeverity[s]}</span>
                   </li>
                 ))}

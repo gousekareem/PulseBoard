@@ -1,25 +1,45 @@
 # Testing
 
-## Automated
+## Automated suites
+
 | Suite | Command | Needs MongoDB |
 |---|---|---|
-| Server unit + no-DB API tests (`tests/unit`) | `npm --prefix server test` | No |
-| Server integration (`tests/integration`: auth, services, incidents, metrics) | `npm --prefix server test` | Yes (memory-server download, or `TEST_MONGO_URI`) |
-| Client (Vitest + RTL) | `npm --prefix client test` | No |
+| Server unit, no-DB API and integration tests | `npm --prefix server test` | No external MongoDB required; integration tests use MongoDB Memory Server by default |
+| Client unit and component tests (Vitest + React Testing Library) | `npm --prefix client test` | No |
+| Lint | `npm --prefix server run lint` | No |
+| Production build | `npm run build` | No |
 
-Covered: auth flow and cookie flags, weak-password/duplicate-email/injection cases, role permissions, service CRUD + filters + pagination, incident lifecycle and transition rules, service-status sync, uptime overlap merging, MTTR, dashboard aggregation, form validation, protected-route redirect, list loading/empty/error states.
+**What is covered:** authentication and cookie flags; weak-password, duplicate-email and NoSQL-injection cases; role permissions; service CRUD, filters and pagination; incident lifecycle and transition rules; service-status synchronisation; uptime overlap merging and MTTR; dashboard aggregation; form validation; protected-route redirects; list loading, empty and error states; status-banner logic, debounce, page titles and modal behaviour.
+
+**Test database safety:** By default, integration tests use MongoDB Memory Server. If `TEST_MONGO_URI` is supplied, the helper selects a separate database named `pulseboard_test_<pid>` using Mongoose's `dbName` option and drops that test database after execution. Never point `TEST_MONGO_URI` at a database containing data you need to preserve.
+
+## Verification record
+
+Verified locally during final submission preparation:
+
+| Check | Result |
+|---|---|
+| Server tests (6 suites) | **45 / 45 passed** |
+| Client tests (3 test files) | **17 / 17 passed** |
+| Total automated tests | **62 / 62 passed** |
+| Server lint (ESLint) | Clean |
+| Client production build | Successful |
+
+The Jest run displayed a force-exit cleanup warning after the successful test summary. It did not cause test failures.
+
+**Not yet verified:** Docker image build and runtime using `docker compose up --build`, and the GitHub Actions workflow on the remote repository. Do not interpret YAML validation as proof that Docker or CI execution succeeds.
 
 ## Manual checklist
-1. Register first user → role is `admin`; register second → `member`.
-2. Create services (same name in two environments works; duplicate in one → error).
-3. Open SEV1 incident → service becomes `outage`; open SEV3 on another → `degraded`.
-4. Post update with status change (UI only offers valid next statuses).
-5. Resolve → service returns to `operational` only when no other open incident remains.
-6. Reopen a resolved incident; confirm `resolvedAt` clears.
-7. Member cannot delete a service (button hidden, API returns 403).
-8. Filters/search/pagination on both lists; reload keeps incident filters (URL state).
-9. Stop the API → pages show error state with working Retry.
-10. Dashboard numbers match the incidents you created.
 
-## Test status when this project was packaged
-Client 12/12 and server no-DB 22/22 passed, lint clean, production build succeeds. The DB-backed integration tests were written but **could not be executed in the packaging environment** (MongoDB binary download was blocked). Run them locally and fix anything they surface before submitting.
+1. Register the first user — role is `admin`; register a second — role is `member`.
+2. Create services (same name in two environments works; a duplicate in one environment is rejected).
+3. Open a SEV1 incident — service becomes `outage` and the dashboard banner reports an outage; open a SEV3 on another service — `degraded`.
+4. Post an update with a status change (the UI offers only valid next statuses).
+5. Change the severity from the incident page; the service status re-syncs.
+6. Resolve — the service returns to `operational` only when no other open incident remains.
+7. Reopen a resolved incident ("Reopen incident" needs a chosen status); `resolvedAt` clears.
+8. As a member: Delete is hidden and the API returns 403; editing someone else's service returns 403.
+9. Filters, search and pagination on both lists; reloading keeps the incident filters (URL state).
+10. Stop the API — pages show the error state, and Retry works once it is back.
+11. Dashboard numbers (open incidents, MTTR, uptime) match the incidents you created.
+12. Resize to phone width: no horizontal scrolling, navigation wraps under the logo.

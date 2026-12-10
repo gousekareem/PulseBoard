@@ -67,3 +67,11 @@ describe('validator schemas', () => {
     expect(v.incidentUpdate.safeParse({ severity: 'SEV3' }).success).toBe(true);
   });
 });
+
+describe('environment config', () => {
+  test('defaults to no proxy trust and non-secure cookies outside production', () => {
+    const env = require('../../src/config/env');
+    expect(env.trustProxy).toBe(0);
+    expect(env.cookieSecure).toBe(false);
+  });
+});

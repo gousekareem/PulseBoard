@@ -7,6 +7,7 @@ import { authApi, incidentsApi } from '../api/endpoints';
 import { updateSchema } from '../schemas/forms';
 import { useToast } from '../context/ToastContext';
 import { formatDate, formatDuration } from '../utils/format';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { ConfirmDialog, ErrorState, Field, SeverityBadge, Skeleton, StatusBadge } from '../components/ui';
 
 const NEXT = { open: ['investigating', 'identified'], investigating: ['identified'], identified: ['investigating'], resolved: ['investigating'] };
@@ -18,7 +19,10 @@ export default function IncidentDetail() {
   const [confirmResolve, setConfirmResolve] = useState(false);
   const { data: inc, isLoading, error, refetch } = useQuery({ queryKey: ['incident', id], queryFn: () => incidentsApi.get(id) });
   const users = useQuery({ queryKey: ['users'], queryFn: authApi.users });
-  const { register, handleSubmit, reset, formState: { errors } } = useForm({ resolver: zodResolver(updateSchema), defaultValues: { message: '', status: '' } });
+  const { register, handleSubmit, reset, watch, formState: { errors } } = useForm({ resolver: zodResolver(updateSchema), defaultValues: { message: '', status: '' } });
+
+  usePageTitle(inc?.title);
+  const chosenStatus = watch('status');
 
   const refresh = (data) => {
     qc.setQueryData(['incident', id], data);
@@ -58,10 +62,19 @@ export default function IncidentDetail() {
           <div className="flex items-center gap-2"><SeverityBadge severity={inc.severity} /><StatusBadge status={inc.status} /></div>
         </div>
         {inc.description && <p className="whitespace-pre-wrap text-sm">{inc.description}</p>}
-        <dl className="grid grid-cols-2 gap-3 text-sm md:grid-cols-4">
+        <dl className="grid grid-cols-2 gap-3 text-sm md:grid-cols-5">
           <div><dt className="text-slate-500">Started</dt><dd>{formatDate(inc.startedAt)}</dd></div>
           <div><dt className="text-slate-500">Resolved</dt><dd>{formatDate(inc.resolvedAt)}</dd></div>
           <div><dt className="text-slate-500">{resolved ? 'Time to resolve' : 'Open for'}</dt><dd>{formatDuration(duration)}</dd></div>
+          <div>
+            <dt className="text-slate-500">Severity</dt>
+            <dd>
+              <select className="input py-1" aria-label="Severity" value={inc.severity} disabled={patch.isPending}
+                onChange={(e) => patch.mutate({ severity: e.target.value })}>
+                <option value="SEV1">SEV1</option><option value="SEV2">SEV2</option><option value="SEV3">SEV3</option>
+              </select>
+            </dd>
+          </div>
           <div>
             <dt className="text-slate-500">Assignee</dt>
             <dd>
@@ -88,7 +101,7 @@ export default function IncidentDetail() {
                 </select>
               </Field>
             </div>
-            <button className="btn-primary" disabled={addUpdate.isPending}>{addUpdate.isPending ? 'Posting…' : 'Post update'}</button>
+            <button className="btn-primary" disabled={addUpdate.isPending || (resolved && !chosenStatus)}>{addUpdate.isPending ? 'Posting…' : resolved ? 'Reopen incident' : 'Post update'}</button>
             {!resolved && <button type="button" className="btn-ghost" onClick={() => setConfirmResolve(true)}>Resolve incident</button>}
           </div>
         </form>

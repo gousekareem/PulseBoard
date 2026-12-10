@@ -25,3 +25,9 @@ export const SEVERITY_STYLES = {
   SEV2: 'bg-orange-500 text-white',
   SEV3: 'bg-yellow-400 text-slate-900',
 };
+
+export const SEVERITY_BORDER = {
+  SEV1: 'border-l-red-600',
+  SEV2: 'border-l-orange-500',
+  SEV3: 'border-l-yellow-400',
+};

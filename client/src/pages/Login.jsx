@@ -5,8 +5,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { loginSchema } from '../schemas/forms';
 import { useAuth } from '../context/AuthContext';
 import { Field } from '../components/ui';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function Login() {
+  usePageTitle('Sign in');
   const { login } = useAuth();
   const nav = useNavigate();
   const loc = useLocation();

@@ -2,19 +2,26 @@ const mongoose = require('mongoose');
 const { MongoMemoryServer } = require('mongodb-memory-server');
 const request = require('supertest');
 const app = require('../src/app');
+const os = require('os');
 
 let mongod;
 
 // DB for integration tests, in order of preference:
-//  1. TEST_MONGO_URI (e.g. a local mongod or docker container; a unique DB name is appended)
+//  1. TEST_MONGO_URI (local mongod, Docker, or Atlas). Tests always run in their own throwaway
+//     database (pulseboard_test_<pid>), selected with the dbName option so URIs that already
+//     contain a database name or query string (Atlas) work, and your real data is never touched.
 //  2. mongodb-memory-server (downloads a mongod binary on first run)
 async function startDb() {
   if (process.env.TEST_MONGO_URI) {
-    const base = process.env.TEST_MONGO_URI.replace(/\/$/, '');
-    await mongoose.connect(`${base}/pulseboard_test_${process.pid}`);
+    await mongoose.connect(process.env.TEST_MONGO_URI, {
+      dbName: `pulseboard_test_${process.pid}`,
+      runtimeAdapters: { os }
+    });
   } else {
     mongod = await MongoMemoryServer.create();
-    await mongoose.connect(mongod.getUri());
+    await mongoose.connect(mongod.getUri(), {
+      runtimeAdapters: { os }
+    });
   }
   await Promise.all(Object.values(mongoose.models).map((m) => m.init()));
 }

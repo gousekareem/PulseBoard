@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -6,6 +6,8 @@ import { servicesApi } from '../api/endpoints';
 import { serviceSchema } from '../schemas/forms';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { useDebounce } from '../hooks/useDebounce';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { ConfirmDialog, EmptyState, ErrorState, Field, Modal, Pagination, Skeleton, StatusBadge } from '../components/ui';
 
 function ServiceForm({ initial, onClose }) {
@@ -43,10 +45,16 @@ function ServiceForm({ initial, onClose }) {
 }
 
 export default function Services() {
+  usePageTitle('Services');
   const { user, isAdmin } = useAuth();
   const qc = useQueryClient();
   const toast = useToast();
   const [filters, setFilters] = useState({ q: '', environment: '', status: '', page: 1 });
+  const [search, setSearch] = useState('');
+  const debouncedSearch = useDebounce(search, 300);
+  useEffect(() => {
+    setFilters((f) => (f.q === debouncedSearch ? f : { ...f, q: debouncedSearch, page: 1 }));
+  }, [debouncedSearch]);
   const [editor, setEditor] = useState(null); // null | 'new' | service
   const [toDelete, setToDelete] = useState(null);
   const params = Object.fromEntries(Object.entries({ ...filters, limit: 10 }).filter(([, v]) => v !== ''));
@@ -66,7 +74,7 @@ export default function Services() {
         <button className="btn-primary" onClick={() => setEditor('new')}>+ New service</button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <input className="input w-56" placeholder="Search name…" value={filters.q} onChange={set('q')} aria-label="Search services" />
+        <input className="input w-56" placeholder="Search name…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search services" />
         <select className="input w-auto" value={filters.environment} onChange={set('environment')} aria-label="Environment">
           <option value="">All environments</option><option value="production">Production</option><option value="staging">Staging</option><option value="development">Development</option>
         </select>

@@ -17,17 +17,15 @@ export default function Layout() {
   return (
     <div className="min-h-screen">
       <header className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-3">
-          <div className="flex items-center gap-4">
-            <span className="text-lg font-bold text-indigo-700">◉ PulseBoard</span>
-            <nav className="flex gap-1" aria-label="Main">
-              <NavLink to="/" end className={link}>Dashboard</NavLink>
-              <NavLink to="/services" className={link}>Services</NavLink>
-              <NavLink to="/incidents" className={link}>Incidents</NavLink>
-            </nav>
-          </div>
-          <div className="flex items-center gap-3 text-sm">
-            <span className="text-slate-600">{user.name} <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{user.role}</span></span>
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3">
+          <span className="whitespace-nowrap text-lg font-bold text-indigo-700">◉ PulseBoard</span>
+          <nav className="order-last flex w-full gap-1 sm:order-none sm:mr-auto sm:w-auto" aria-label="Main">
+            <NavLink to="/" end className={link}>Dashboard</NavLink>
+            <NavLink to="/services" className={link}>Services</NavLink>
+            <NavLink to="/incidents" className={link}>Incidents</NavLink>
+          </nav>
+          <div className="ml-auto flex items-center gap-3 text-sm sm:ml-0">
+            <span className="hidden text-slate-600 sm:inline">{user.name} <span className="rounded bg-slate-100 px-1.5 py-0.5 text-xs">{user.role}</span></span>
             <button className="btn-ghost" onClick={logout}>Log out</button>
           </div>
         </div>

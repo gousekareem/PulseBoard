@@ -5,8 +5,10 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { registerSchema } from '../schemas/forms';
 import { useAuth } from '../context/AuthContext';
 import { Field } from '../components/ui';
+import { usePageTitle } from '../hooks/usePageTitle';
 
 export default function Register() {
+  usePageTitle('Create account');
   const { register: signUp } = useAuth();
   const nav = useNavigate();
   const [serverError, setServerError] = useState('');

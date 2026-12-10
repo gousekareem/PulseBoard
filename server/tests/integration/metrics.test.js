@@ -10,8 +10,8 @@ const H = 3600000;
 
 test('overview and uptime reflect real incident data', async () => {
   const { agent, user } = await signedInAgent();
-  const svcA = (await agent.post('/api/v1/services').send({ name: 'A' })).body.data;
-  const svcB = (await agent.post('/api/v1/services').send({ name: 'B' })).body.data;
+  const svcA = (await agent.post('/api/v1/services').send({ name: 'Alpha' })).body.data;
+  const svcB = (await agent.post('/api/v1/services').send({ name: 'Beta' })).body.data;
   const now = Date.now();
   const uid = new mongoose.Types.ObjectId(user.id);
 
@@ -26,7 +26,7 @@ test('overview and uptime reflect real incident data', async () => {
   expect(ov.mttrMs).toBeLessThan(2.1 * H);
   expect(ov.trend).toHaveLength(7);
   expect(ov.trend.reduce((a, d) => a + d.count, 0)).toBe(2);
-  const rowA = ov.services.find((s) => s.name === 'A');
+  const rowA = ov.services.find((s) => s.name === 'Alpha');
   expect(rowA.uptimePercent).toBeLessThan(100);
   expect(rowA.uptimePercent).toBeGreaterThan(98.8);
 

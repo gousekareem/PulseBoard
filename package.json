@@ -10,8 +10,5 @@
     "seed": "npm --prefix server run seed",
     "test": "npm --prefix server test && npm --prefix client test",
     "build": "npm --prefix client run build"
-  },
-  "devDependencies": {
-    "playwright": "^1.65.2"
   }
 }

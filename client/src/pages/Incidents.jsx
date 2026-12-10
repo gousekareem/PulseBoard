@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
@@ -6,7 +6,9 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { authApi, incidentsApi, servicesApi } from '../api/endpoints';
 import { incidentSchema } from '../schemas/forms';
 import { useToast } from '../context/ToastContext';
-import { formatDate } from '../utils/format';
+import { formatDate, SEVERITY_BORDER } from '../utils/format';
+import { useDebounce } from '../hooks/useDebounce';
+import { usePageTitle } from '../hooks/usePageTitle';
 import { EmptyState, ErrorState, Field, Modal, Pagination, SeverityBadge, Skeleton, StatusBadge } from '../components/ui';
 
 function NewIncident({ onClose }) {
@@ -51,10 +53,17 @@ function NewIncident({ onClose }) {
 }
 
 export default function Incidents() {
+  usePageTitle('Incidents');
   const [sp, setSp] = useSearchParams();
   const [showNew, setShowNew] = useState(false);
   const f = { status: sp.get('status') || '', severity: sp.get('severity') || '', service: sp.get('service') || '', q: sp.get('q') || '', page: Number(sp.get('page')) || 1 };
   const setFilter = (k, v) => { const n = new URLSearchParams(sp); if (v) n.set(k, v); else n.delete(k); if (k !== 'page') n.delete('page'); setSp(n, { replace: true }); };
+  const [search, setSearch] = useState(f.q);
+  const debouncedSearch = useDebounce(search, 300);
+  useEffect(() => {
+    if (debouncedSearch !== f.q) setFilter('q', debouncedSearch);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [debouncedSearch]);
   const params = Object.fromEntries(Object.entries({ ...f, limit: 10 }).filter(([, v]) => v !== ''));
   const services = useQuery({ queryKey: ['services', 'all'], queryFn: () => servicesApi.list({ limit: 50 }) });
   const { data, isLoading, error, refetch, isFetching } = useQuery({ queryKey: ['incidents', params], queryFn: () => incidentsApi.list(params), placeholderData: (p) => p });
@@ -66,7 +75,7 @@ export default function Incidents() {
         <button className="btn-primary" onClick={() => setShowNew(true)}>+ Open incident</button>
       </div>
       <div className="flex flex-wrap gap-2">
-        <input className="input w-56" placeholder="Search title…" defaultValue={f.q} onChange={(e) => setFilter('q', e.target.value)} aria-label="Search incidents" />
+        <input className="input w-56" placeholder="Search title…" value={search} onChange={(e) => setSearch(e.target.value)} aria-label="Search incidents" />
         <select className="input w-auto" value={f.status} onChange={(e) => setFilter('status', e.target.value)} aria-label="Status">
           <option value="">All statuses</option><option value="open">Open</option><option value="investigating">Investigating</option><option value="identified">Identified</option><option value="resolved">Resolved</option>
         </select>
@@ -86,7 +95,7 @@ export default function Incidents() {
         <ul className={`divide-y divide-slate-100 rounded-lg border border-slate-200 bg-white ${isFetching ? 'opacity-70' : ''}`}>
           {data.items.map((i) => (
             <li key={i._id}>
-              <Link to={`/incidents/${i._id}`} className="flex flex-wrap items-center justify-between gap-2 p-3 hover:bg-slate-50">
+              <Link to={`/incidents/${i._id}`} className={`flex flex-wrap items-center justify-between gap-2 border-l-4 p-3 hover:bg-slate-50 ${SEVERITY_BORDER[i.severity] || 'border-l-transparent'}`}>
                 <div className="min-w-0">
                   <p className="truncate font-medium">{i.title}</p>
                   <p className="text-xs text-slate-500">{i.service?.name} · {formatDate(i.startedAt)}{i.assignee ? ` · ${i.assignee.name}` : ''}</p>
