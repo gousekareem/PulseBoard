@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: package-lock.json }
       - run: npm ci
       - run: npm run format:check
@@ -22,7 +22,7 @@ jobs:
       TEST_MONGO_URI: mongodb://localhost:27017
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: server/package-lock.json }
       - run: npm ci
       - run: npm run lint
@@ -33,7 +33,7 @@ jobs:
     defaults: { run: { working-directory: client } }
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with: { node-version: 22, cache: npm, cache-dependency-path: client/package-lock.json }
       - run: npm ci
       - run: npm run lint
