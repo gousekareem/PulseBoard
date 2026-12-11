@@ -52,13 +52,7 @@ The Jest run printed a force-exit warning after the passing summary (`--forceExi
 | Mutation checks (debounce removed; Delete shown to members) | Corresponding UI tests failed, as they should |
 | Browser smoke test (Chromium, API mocked), 1440 px and 390 px | No console errors; 0 px horizontal overflow on all four pages |
 
-**Not executed in the packaging environment:** the server integration suites (29 tests, counted statically), `docker compose up --build`, and the GitHub Actions run. Re-run them after the final update and record the outcome:
-
-| Check | Result |
-|---|---|
-| `npm --prefix server test` (all suites, MongoDB present) | - |
-| `docker compose up --build` and login in the browser | - |
-| GitHub Actions run on the final commit | - |
+**Not executed in the packaging environment:** the server integration suites (29 tests, counted statically), `docker compose up --build`, and GitHub Actions. These checks were subsequently completed and are recorded below.
 
 ### v3 verification on the user's Windows machine (11 December 2026)
 
@@ -77,6 +71,8 @@ The Jest run printed a force-exit warning after the passing summary (`--forceExi
 | Frontend through nginx | HTTP 200 |
 | Browser smoke test | Login and dashboard working |
 | Manual workflow | Service creation, SEV1 incident creation, outage banner, incident update and timeline, incident resolution, and banner clearance all verified |
+| GitHub Actions on final documentation commit | CI run #17, commit `5a07938` — all 3 jobs successful |
+| Git-history connection-string scan | No `mongodb+srv` matches found using `git log -p --all` |
 
 **Database note:** Docker verification used the local MongoDB 7 container and the `pulseboard` database. Atlas integration tests were not run.
 
