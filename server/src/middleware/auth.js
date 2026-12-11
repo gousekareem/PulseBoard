@@ -20,9 +20,11 @@ async function requireAuth(req, _res, next) {
   next();
 }
 
-const requireRole = (...roles) => (req, _res, next) => {
-  if (!roles.includes(req.user.role)) throw AppError.forbidden();
-  next();
-};
+const requireRole =
+  (...roles) =>
+  (req, _res, next) => {
+    if (!roles.includes(req.user.role)) throw AppError.forbidden();
+    next();
+  };
 
 module.exports = { requireAuth, requireRole, COOKIE };

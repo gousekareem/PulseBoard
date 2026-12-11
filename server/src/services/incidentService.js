@@ -1,4 +1,3 @@
-
 const Incident = require('../models/Incident');
 const Service = require('../models/Service');
 const User = require('../models/User');
@@ -16,14 +15,20 @@ const TRANSITIONS = {
 
 const canTransition = (from, to) => from === to || TRANSITIONS[from].includes(to);
 
-// Service status mirrors its worst open incident.
+// Pure rule: worst open incident wins (any SEV1 -> outage, any other -> degraded).
+function deriveServiceStatus(openSeverities) {
+  if (openSeverities.includes('SEV1')) return 'outage';
+  return openSeverities.length ? 'degraded' : 'operational';
+}
+
+// Service status mirrors its worst open incident. Services in maintenance are left alone.
 async function syncServiceStatus(serviceId) {
   const svc = await Service.findById(serviceId);
   if (!svc || svc.status === 'maintenance') return;
-  const open = await Incident.find({ service: serviceId, status: { $ne: 'resolved' } }).select('severity').lean();
-  let status = 'operational';
-  if (open.some((i) => i.severity === 'SEV1')) status = 'outage';
-  else if (open.length) status = 'degraded';
+  const open = await Incident.find({ service: serviceId, status: { $ne: 'resolved' } })
+    .select('severity')
+    .lean();
+  const status = deriveServiceStatus(open.map((i) => i.severity));
   if (svc.status !== status) {
     svc.status = status;
     await svc.save();
@@ -31,10 +36,17 @@ async function syncServiceStatus(serviceId) {
 }
 
 const populateAll = (q) =>
-  q.populate('service', 'name environment status').populate('assignee', 'name email').populate('createdBy', 'name email').populate('timeline.author', 'name');
+  q
+    .populate('service', 'name environment status')
+    .populate('assignee', 'name email')
+    .populate('createdBy', 'name email')
+    .populate('timeline.author', 'name');
 
 const populateList = (q) =>
-  q.populate('service', 'name environment status').populate('assignee', 'name email').populate('createdBy', 'name email');
+  q
+    .populate('service', 'name environment status')
+    .populate('assignee', 'name email')
+    .populate('createdBy', 'name email');
 
 async function list({ page, limit, status, severity, service, q, from, to }) {
   const filter = {};
@@ -48,7 +60,13 @@ async function list({ page, limit, status, severity, service, q, from, to }) {
     if (to) filter.startedAt.$lte = to;
   }
   const [items, total] = await Promise.all([
-    populateList(Incident.find(filter).select('-timeline').sort({ createdAt: -1 }).skip((page - 1) * limit).limit(limit)).lean(),
+    populateList(
+      Incident.find(filter)
+        .select('-timeline')
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit)
+    ).lean(),
     Incident.countDocuments(filter),
   ]);
   return { items, total, page, limit, pages: Math.ceil(total / limit) };
@@ -69,7 +87,8 @@ async function findIncidentOrThrow(id) {
 
 async function create(data, user) {
   if (!(await Service.exists({ _id: data.service }))) throw AppError.badRequest('Service does not exist');
-  if (data.assignee && !(await User.exists({ _id: data.assignee }))) throw AppError.badRequest('Assignee does not exist');
+  if (data.assignee && !(await User.exists({ _id: data.assignee })))
+    throw AppError.badRequest('Assignee does not exist');
   const inc = await Incident.create({
     ...data,
     createdBy: user._id,
@@ -81,7 +100,8 @@ async function create(data, user) {
 
 async function update(id, data) {
   const inc = await findIncidentOrThrow(id);
-  if (data.assignee && !(await User.exists({ _id: data.assignee }))) throw AppError.badRequest('Assignee does not exist');
+  if (data.assignee && !(await User.exists({ _id: data.assignee })))
+    throw AppError.badRequest('Assignee does not exist');
   Object.assign(inc, data);
   await inc.save();
   await syncServiceStatus(inc.service);
@@ -118,4 +138,14 @@ async function resolve(id, { message } = {}, user) {
   return getById(id);
 }
 
-module.exports = { list, getById, create, update, addUpdate, resolve, canTransition, syncServiceStatus };
+module.exports = {
+  list,
+  getById,
+  create,
+  update,
+  addUpdate,
+  resolve,
+  canTransition,
+  deriveServiceStatus,
+  syncServiceStatus,
+};

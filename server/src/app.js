@@ -25,8 +25,20 @@ app.use(cookieParser());
 app.use(sanitize);
 
 const isTest = env.nodeEnv === 'test';
-const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: isTest ? 10000 : 30, standardHeaders: true, legacyHeaders: false, message: { success: false, message: 'Too many attempts, try again later', errors: [] } });
-const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: isTest ? 100000 : 300, standardHeaders: true, legacyHeaders: false, message: { success: false, message: 'Too many requests', errors: [] } });
+const authLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: isTest ? 10000 : 30,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many attempts, try again later', errors: [] },
+});
+const apiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: isTest ? 100000 : 300,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { success: false, message: 'Too many requests', errors: [] },
+});
 
 app.use('/api/v1/auth/login', authLimiter);
 app.use('/api/v1/auth/register', authLimiter);

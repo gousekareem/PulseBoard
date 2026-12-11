@@ -11,18 +11,43 @@ export function AuthProvider({ children }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    authApi.me().then(setUser).catch(() => setUser(null)).finally(() => setLoading(false));
+    authApi
+      .me()
+      .then(setUser)
+      .catch(() => setUser(null))
+      .finally(() => setLoading(false));
   }, []);
 
   useEffect(() => {
-    setUnauthorizedHandler(() => { setUser(null); qc.clear(); });
+    setUnauthorizedHandler(() => {
+      setUser(null);
+      qc.clear();
+    });
   }, [qc]);
 
-  const login = useCallback(async (body) => { const u = await authApi.login(body); setUser(u); return u; }, []);
-  const register = useCallback(async (body) => { const u = await authApi.register(body); setUser(u); return u; }, []);
-  const logout = useCallback(async () => { try { await authApi.logout(); } finally { setUser(null); qc.clear(); } }, [qc]);
+  const login = useCallback(async (body) => {
+    const u = await authApi.login(body);
+    setUser(u);
+    return u;
+  }, []);
+  const register = useCallback(async (body) => {
+    const u = await authApi.register(body);
+    setUser(u);
+    return u;
+  }, []);
+  const logout = useCallback(async () => {
+    try {
+      await authApi.logout();
+    } finally {
+      setUser(null);
+      qc.clear();
+    }
+  }, [qc]);
 
-  const value = useMemo(() => ({ user, loading, login, register, logout, isAdmin: user?.role === 'admin' }), [user, loading, login, register, logout]);
+  const value = useMemo(
+    () => ({ user, loading, login, register, logout, isAdmin: user?.role === 'admin' }),
+    [user, loading, login, register, logout]
+  );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 

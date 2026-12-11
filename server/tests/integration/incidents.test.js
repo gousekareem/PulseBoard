@@ -1,4 +1,3 @@
-
 const { startDb, stopDb, clearDb, signedInAgent } = require('../helpers');
 
 beforeAll(startDb);
@@ -117,30 +116,46 @@ describe('incident lifecycle', () => {
   test('validation and referential checks', async () => {
     const { agent, svc } = await setup();
 
-    expect((await agent.post('/api/v1/incidents').send({
-      title: 'x',
-      service: svc._id,
-      severity: 'SEV2',
-    })).status).toBe(400);
+    expect(
+      (
+        await agent.post('/api/v1/incidents').send({
+          title: 'x',
+          service: svc._id,
+          severity: 'SEV2',
+        })
+      ).status
+    ).toBe(400);
 
-    expect((await agent.post('/api/v1/incidents').send({
-      title: 'Valid title',
-      service: svc._id,
-      severity: 'SEV9',
-    })).status).toBe(400);
+    expect(
+      (
+        await agent.post('/api/v1/incidents').send({
+          title: 'Valid title',
+          service: svc._id,
+          severity: 'SEV9',
+        })
+      ).status
+    ).toBe(400);
 
-    expect((await agent.post('/api/v1/incidents').send({
-      title: 'Valid title',
-      service: '64b7f3c2a1b2c3d4e5f60718',
-      severity: 'SEV2',
-    })).status).toBe(400);
+    expect(
+      (
+        await agent.post('/api/v1/incidents').send({
+          title: 'Valid title',
+          service: '64b7f3c2a1b2c3d4e5f60718',
+          severity: 'SEV2',
+        })
+      ).status
+    ).toBe(400);
 
-    expect((await agent.post('/api/v1/incidents').send({
-      title: 'Valid title',
-      service: svc._id,
-      severity: 'SEV2',
-      assignee: '64b7f3c2a1b2c3d4e5f60718',
-    })).status).toBe(400);
+    expect(
+      (
+        await agent.post('/api/v1/incidents').send({
+          title: 'Valid title',
+          service: svc._id,
+          severity: 'SEV2',
+          assignee: '64b7f3c2a1b2c3d4e5f60718',
+        })
+      ).status
+    ).toBe(400);
 
     expect((await agent.get('/api/v1/incidents/64b7f3c2a1b2c3d4e5f60718')).status).toBe(404);
   });
@@ -164,10 +179,12 @@ describe('incident lifecycle', () => {
     await open(agent, svc, { title: 'Database latency', severity: 'SEV3' });
     await open(agent, svc, { title: 'Payment failures', severity: 'SEV1' });
 
-    const third = (await open(agent, svc, {
-      title: 'Login slow',
-      severity: 'SEV2',
-    })).body.data;
+    const third = (
+      await open(agent, svc, {
+        title: 'Login slow',
+        severity: 'SEV2',
+      })
+    ).body.data;
 
     await agent.post(`/api/v1/incidents/${third._id}/resolve`).send({});
 
@@ -182,5 +199,17 @@ describe('incident lifecycle', () => {
     expect((await agent.get(`/api/v1/incidents?service=${svc._id}&limit=2`)).body.data.items).toHaveLength(2);
     expect((await agent.get('/api/v1/incidents?from=2999-01-01')).body.data.total).toBe(0);
     expect((await agent.get('/api/v1/incidents?status=bogus')).status).toBe(400);
+  });
+});
+
+describe('service status follows incident edits', () => {
+  test('raising severity to SEV1 moves the service from degraded to outage', async () => {
+    const { agent, svc } = await setup();
+    const inc = (await open(agent, svc, { severity: 'SEV3' })).body.data;
+    expect((await agent.get(`/api/v1/services/${svc._id}`)).body.data.status).toBe('degraded');
+    await agent.patch(`/api/v1/incidents/${inc._id}`).send({ severity: 'SEV1' });
+    expect((await agent.get(`/api/v1/services/${svc._id}`)).body.data.status).toBe('outage');
+    await agent.patch(`/api/v1/incidents/${inc._id}`).send({ severity: 'SEV3' });
+    expect((await agent.get(`/api/v1/services/${svc._id}`)).body.data.status).toBe('degraded');
   });
 });

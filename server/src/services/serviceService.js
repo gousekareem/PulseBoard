@@ -1,6 +1,7 @@
 const Service = require('../models/Service');
 const Incident = require('../models/Incident');
 const AppError = require('../utils/AppError');
+const { syncServiceStatus } = require('./incidentService');
 
 const escapeRegex = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
@@ -10,7 +11,12 @@ async function list({ page, limit, status, environment, q }) {
   if (environment) filter.environment = environment;
   if (q) filter.name = new RegExp(escapeRegex(q), 'i');
   const [items, total] = await Promise.all([
-    Service.find(filter).populate('owner', 'name email').sort({ name: 1 }).skip((page - 1) * limit).limit(limit).lean(),
+    Service.find(filter)
+      .populate('owner', 'name email')
+      .sort({ name: 1 })
+      .skip((page - 1) * limit)
+      .limit(limit)
+      .lean(),
     Service.countDocuments(filter),
   ]);
   return { items, total, page, limit, pages: Math.ceil(total / limit) };
@@ -34,7 +40,9 @@ async function update(id, data, user) {
   }
   Object.assign(svc, data);
   await svc.save();
-  return svc;
+  // Re-derive health from open incidents (a no-op while the service is in maintenance).
+  await syncServiceStatus(svc._id);
+  return Service.findById(id).lean();
 }
 
 async function remove(id) {

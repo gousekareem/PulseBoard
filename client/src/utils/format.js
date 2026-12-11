@@ -1,5 +1,5 @@
 export function formatDuration(ms) {
-  if (ms == null) return '—';
+  if (ms === null || ms === undefined) return '—';
   const m = Math.round(ms / 60000);
   if (m < 1) return '<1m';
   if (m < 60) return `${m}m`;
@@ -8,7 +8,8 @@ export function formatDuration(ms) {
   return `${Math.floor(h / 24)}d ${h % 24}h`;
 }
 
-export const formatDate = (d) => (d ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—');
+export const formatDate = (d) =>
+  d ? new Date(d).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' }) : '—';
 
 export const STATUS_STYLES = {
   operational: 'bg-emerald-100 text-emerald-800',

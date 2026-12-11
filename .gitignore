@@ -4,5 +4,4 @@ dist/
 *.log
 coverage/
 .DS_Store
-
-PulseBoard-Final.zip
+*.zip

@@ -1,4 +1,3 @@
-
 # Code0 usage log
 
 **Tool:** Code0 VS Code extension (configured with OpenRouter).
@@ -7,7 +6,7 @@ Code0 was used for code explanation, test-gap analysis and refactoring recommend
 
 ---
 
-## Activity 1 â€” Understanding the incident service
+## Activity 1 - Understanding the incident service
 
 - **Task / prompt given to Code0:** Explain `server/src/services/incidentService.js`, including exported functions, incident lifecycle, allowed status transitions, validation, error handling, service status synchronisation, dependencies and potential edge cases.
 - **What Code0 produced:** An explanation of the incident service's CRUD operations, status-transition rules, service-health synchronisation, validation checks and potential edge cases.
@@ -17,7 +16,7 @@ Code0 was used for code explanation, test-gap analysis and refactoring recommend
 
 ---
 
-## Activity 2 â€” Identify missing incident edge-case tests
+## Activity 2 - Identify missing incident edge-case tests
 
 - **Task / prompt given to Code0:** Review `server/tests/integration/incidents.test.js`, identify missing edge-case tests, recommend the most valuable one and provide Jest/Supertest code. Do not modify files.
 - **What Code0 produced:**
@@ -26,12 +25,12 @@ Code0 was used for code explanation, test-gap analysis and refactoring recommend
   - Identified additional coverage opportunities for severity edits, reopening resolved incidents and maintenance status.
 - **What I verified myself:** Compared the suggestions against the existing integration tests and service-status synchronisation logic. Corrected the suggested test syntax and verified the expected HTTP response through execution.
 - **What I changed or rejected, and why:** Added a regression test to `server/tests/integration/incidents.test.js`. It creates a SEV3 incident, creates a SEV1 incident, resolves the SEV1 incident and verifies that the service returns to `degraded` rather than `operational`.
-- **Verification:** Backend test suite passed with **46 tests across 6 suites**.
+- **Verification:** Backend test suite passed with **46 tests across 6 suites** at the time.
 - **Outcome:** Added regression coverage for an important service-health calculation edge case.
 
 ---
 
-## Activity 3 â€” Identify duplicated incident lookup logic
+## Activity 3 - Identify duplicated incident lookup logic
 
 - **Task / prompt given to Code0:** Review `server/src/services/incidentService.js` and identify one small, low-risk refactor without modifying files.
 - **What Code0 produced:**
@@ -41,17 +40,17 @@ Code0 was used for code explanation, test-gap analysis and refactoring recommend
 - **What I verified myself:** Reviewed the helper and confirmed that it preserves the existing lookup behaviour, not-found error and execution order.
 - **What I changed or rejected, and why:** Implemented `findIncidentOrThrow(id)` and reused it in `update()`, `addUpdate()` and `resolve()`. Kept `getById()` unchanged because its populated query serves a different purpose.
 - **Verification:**
-  - Backend tests: **46/46 passed across 6 suites**.
+  - Backend tests: **46/46 passed across 6 suites** at the time.
   - ESLint: passed with no reported errors.
 - **Outcome:** Reduced duplicated lookup and error-handling logic without changing the public API or intended incident lifecycle behaviour.
 
 ---
 
-## Verification summary
+## Verification summary (at the time of these activities)
 
-| Check | Result |
-|---|---|
-| Backend automated tests | 46/46 passed |
-| Backend ESLint | Passed |
-| Incident service refactor | Implemented and tested |
+| Check                         | Result          |
+| ----------------------------- | --------------- |
+| Backend automated tests       | 46/46 passed    |
+| Backend ESLint                | Passed          |
+| Incident service refactor     | Implemented and tested |
 | Service-health regression test | Implemented and passed |

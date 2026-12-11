@@ -10,6 +10,7 @@ const register = z.object({
   password: z
     .string()
     .min(8, 'Password must be at least 8 characters')
+    .max(72, 'Password must be at most 72 characters')
     .regex(/[A-Za-z]/, 'Password needs a letter')
     .regex(/\d/, 'Password needs a digit'),
 });
@@ -23,7 +24,8 @@ const serviceCreate = z.object({
   name: z.string().trim().min(2).max(80),
   environment: z.enum(ENVIRONMENTS).optional(),
   description: z.string().trim().max(500).optional(),
-  status: z.enum(SERVICE_STATUSES).optional(),
+  // Service health is derived from open incidents; the API only lets you toggle maintenance.
+  status: z.enum(['operational', 'maintenance']).optional(),
 });
 
 const serviceUpdate = serviceCreate.partial().refine((o) => Object.keys(o).length > 0, {
@@ -72,6 +74,7 @@ const incidentQuery = z.object({
 
 const serviceQuery = z.object({
   ...pagination,
+  limit: z.coerce.number().int().min(1).max(100).default(10),
   status: z.enum(SERVICE_STATUSES).optional(),
   environment: z.enum(ENVIRONMENTS).optional(),
   q: z.string().trim().max(100).optional(),
@@ -81,6 +84,16 @@ const uptimeQuery = z.object({ days: z.coerce.number().int().min(1).max(365).def
 const idParam = z.object({ id: objectId });
 
 module.exports = {
-  register, login, serviceCreate, serviceUpdate, incidentCreate, incidentUpdate,
-  timelineUpdate, resolve, incidentQuery, serviceQuery, uptimeQuery, idParam,
+  register,
+  login,
+  serviceCreate,
+  serviceUpdate,
+  incidentCreate,
+  incidentUpdate,
+  timelineUpdate,
+  resolve,
+  incidentQuery,
+  serviceQuery,
+  uptimeQuery,
+  idParam,
 };

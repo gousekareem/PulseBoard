@@ -1,4 +1,5 @@
 const express = require('express');
+const mongoose = require('mongoose');
 const v = require('../validators/schemas');
 const validate = require('../middleware/validate');
 const { requireAuth, requireRole } = require('../middleware/auth');
@@ -10,7 +11,13 @@ const metrics = require('../controllers/metricsController');
 const router = express.Router();
 const id = validate(v.idParam, 'params');
 
+// Liveness: the process is up. Readiness: the database connection is usable.
 router.get('/health', (_req, res) => res.json({ success: true, data: { status: 'ok', uptime: process.uptime() } }));
+router.get('/ready', (_req, res) =>
+  mongoose.connection.readyState === 1
+    ? res.json({ success: true, data: { status: 'ready' } })
+    : res.status(503).json({ success: false, message: 'Database not connected', errors: [] })
+);
 
 router.post('/auth/register', validate(v.register), auth.register);
 router.post('/auth/login', validate(v.login), auth.login);

@@ -14,13 +14,18 @@ async function register({ name, email, password }) {
   return User.create({ name, email, passwordHash, role });
 }
 
+// Compared against when the email is unknown so login takes the same time either way (no account enumeration by timing).
+const DUMMY_HASH = bcrypt.hashSync('pulseboard-timing-equaliser', COST);
+
 async function login({ email, password }) {
   const user = await User.findOne({ email }).select('+passwordHash');
-  const ok = user && (await bcrypt.compare(password, user.passwordHash));
+  const passwordOk = await bcrypt.compare(password, user ? user.passwordHash : DUMMY_HASH);
+  const ok = Boolean(user) && passwordOk;
   if (!ok) throw AppError.unauthorized('Invalid email or password');
   return user;
 }
 
-const signToken = (user) => jwt.sign({ sub: user._id.toString(), role: user.role }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
+const signToken = (user) =>
+  jwt.sign({ sub: user._id.toString(), role: user.role }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });
 
 module.exports = { register, login, signToken };

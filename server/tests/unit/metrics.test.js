@@ -7,15 +7,24 @@ const t = (h) => new Date(t0.getTime() + h * H);
 
 describe('computeDowntimeMs', () => {
   test('sums non-overlapping incidents', () => {
-    const inc = [{ startedAt: t(1), resolvedAt: t(2) }, { startedAt: t(5), resolvedAt: t(8) }];
+    const inc = [
+      { startedAt: t(1), resolvedAt: t(2) },
+      { startedAt: t(5), resolvedAt: t(8) },
+    ];
     expect(computeDowntimeMs(inc, t(0), t(24))).toBe(4 * H);
   });
   test('merges overlapping incidents (no double counting)', () => {
-    const inc = [{ startedAt: t(1), resolvedAt: t(5) }, { startedAt: t(3), resolvedAt: t(6) }];
+    const inc = [
+      { startedAt: t(1), resolvedAt: t(5) },
+      { startedAt: t(3), resolvedAt: t(6) },
+    ];
     expect(computeDowntimeMs(inc, t(0), t(24))).toBe(5 * H);
   });
   test('clamps to the window and treats unresolved as ongoing', () => {
-    const inc = [{ startedAt: t(-10), resolvedAt: t(2) }, { startedAt: t(20), resolvedAt: null }];
+    const inc = [
+      { startedAt: t(-10), resolvedAt: t(2) },
+      { startedAt: t(20), resolvedAt: null },
+    ];
     expect(computeDowntimeMs(inc, t(0), t(24))).toBe(2 * H + 4 * H);
   });
   test('returns 0 for no incidents', () => {
@@ -34,7 +43,12 @@ describe('uptimePercent', () => {
 describe('computeMttrMs', () => {
   test('averages resolution time, null when empty', () => {
     expect(computeMttrMs([])).toBeNull();
-    expect(computeMttrMs([{ startedAt: t(0), resolvedAt: t(2) }, { startedAt: t(0), resolvedAt: t(4) }])).toBe(3 * H);
+    expect(
+      computeMttrMs([
+        { startedAt: t(0), resolvedAt: t(2) },
+        { startedAt: t(0), resolvedAt: t(4) },
+      ])
+    ).toBe(3 * H);
   });
 });
 

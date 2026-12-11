@@ -7,7 +7,10 @@ const DAY = 86400000;
 // Sum of incident downtime overlapping [windowStart, windowEnd], merged so overlaps are not double counted.
 function computeDowntimeMs(incidents, windowStart, windowEnd) {
   const spans = incidents
-    .map((i) => [Math.max(new Date(i.startedAt).getTime(), windowStart.getTime()), Math.min(new Date(i.resolvedAt || windowEnd).getTime(), windowEnd.getTime())])
+    .map((i) => [
+      Math.max(new Date(i.startedAt).getTime(), windowStart.getTime()),
+      Math.min(new Date(i.resolvedAt || windowEnd).getTime(), windowEnd.getTime()),
+    ])
     .filter(([s, e]) => e > s)
     .sort((a, b) => a[0] - b[0]);
   let total = 0;
@@ -24,6 +27,13 @@ function computeDowntimeMs(incidents, windowStart, windowEnd) {
   return total;
 }
 
+// A service only "existed" since createdAt, so a young service is judged over its own lifetime, not the full window.
+function windowStartFor(service, days, now) {
+  const full = now.getTime() - days * DAY;
+  const created = service.createdAt ? new Date(service.createdAt).getTime() : full;
+  return new Date(Math.max(full, created));
+}
+
 function uptimePercent(downtimeMs, windowMs) {
   if (windowMs <= 0) return 100;
   return Math.round((1 - Math.min(downtimeMs, windowMs) / windowMs) * 10000) / 100;
@@ -38,29 +48,44 @@ function computeMttrMs(resolved) {
 async function serviceUptime(serviceId, days = 30, now = new Date()) {
   const svc = await Service.findById(serviceId).lean();
   if (!svc) throw AppError.notFound('Service not found');
-  const windowStart = new Date(now.getTime() - days * DAY);
+  const windowStart = windowStartFor(svc, days, now);
   const incidents = await Incident.find({
     service: serviceId,
     startedAt: { $lte: now },
     $or: [{ resolvedAt: null }, { resolvedAt: { $gte: windowStart } }],
-  }).select('startedAt resolvedAt').lean();
+  })
+    .select('startedAt resolvedAt')
+    .lean();
   const downtimeMs = computeDowntimeMs(incidents, windowStart, now);
-  return { service: svc._id, days, downtimeMs, uptimePercent: uptimePercent(downtimeMs, days * DAY), incidents: incidents.length };
+  return {
+    service: svc._id,
+    days,
+    downtimeMs,
+    uptimePercent: uptimePercent(downtimeMs, now - windowStart),
+    incidents: incidents.length,
+  };
 }
 
 async function overview(days = 30, now = new Date()) {
   const windowStart = new Date(now.getTime() - days * DAY);
   const [services, bySeverity, trend, resolved, openCount, windowIncidents] = await Promise.all([
     Service.find().sort({ name: 1 }).lean(),
-    Incident.aggregate([{ $match: { status: { $ne: 'resolved' } } }, { $group: { _id: '$severity', count: { $sum: 1 } } }]),
+    Incident.aggregate([
+      { $match: { status: { $ne: 'resolved' } } },
+      { $group: { _id: '$severity', count: { $sum: 1 } } },
+    ]),
     Incident.aggregate([
       { $match: { startedAt: { $gte: windowStart } } },
       { $group: { _id: { $dateToString: { format: '%Y-%m-%d', date: '$startedAt' } }, count: { $sum: 1 } } },
       { $sort: { _id: 1 } },
     ]),
-    Incident.find({ status: 'resolved', resolvedAt: { $gte: windowStart } }).select('startedAt resolvedAt').lean(),
+    Incident.find({ status: 'resolved', resolvedAt: { $gte: windowStart } })
+      .select('startedAt resolvedAt')
+      .lean(),
     Incident.countDocuments({ status: { $ne: 'resolved' } }),
-    Incident.find({ startedAt: { $lte: now }, $or: [{ resolvedAt: null }, { resolvedAt: { $gte: windowStart } }] }).select('service startedAt resolvedAt').lean(),
+    Incident.find({ startedAt: { $lte: now }, $or: [{ resolvedAt: null }, { resolvedAt: { $gte: windowStart } }] })
+      .select('service startedAt resolvedAt')
+      .lean(),
   ]);
 
   const byService = new Map();
@@ -73,8 +98,15 @@ async function overview(days = 30, now = new Date()) {
   const statusCounts = { operational: 0, degraded: 0, outage: 0, maintenance: 0 };
   const serviceRows = services.map((s) => {
     statusCounts[s.status] += 1;
-    const dt = computeDowntimeMs(byService.get(s._id.toString()) || [], windowStart, now);
-    return { id: s._id, name: s.name, environment: s.environment, status: s.status, uptimePercent: uptimePercent(dt, days * DAY) };
+    const svcStart = windowStartFor(s, days, now);
+    const dt = computeDowntimeMs(byService.get(s._id.toString()) || [], svcStart, now);
+    return {
+      id: s._id,
+      name: s.name,
+      environment: s.environment,
+      status: s.status,
+      uptimePercent: uptimePercent(dt, now - svcStart),
+    };
   });
 
   // Fill missing days so the chart has a continuous x-axis.
@@ -96,4 +128,4 @@ async function overview(days = 30, now = new Date()) {
   };
 }
 
-module.exports = { overview, serviceUptime, computeDowntimeMs, uptimePercent, computeMttrMs };
+module.exports = { overview, serviceUptime, computeDowntimeMs, uptimePercent, computeMttrMs, windowStartFor };

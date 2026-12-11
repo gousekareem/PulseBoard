@@ -11,11 +11,26 @@ const H = 3600000;
 const ago = (h) => new Date(Date.now() - h * H);
 
 (async () => {
+  // The seed wipes users, services and incidents, so never allow it against a production environment.
+  if (process.env.NODE_ENV === 'production') {
+    console.error('Refusing to seed: NODE_ENV=production. The seed script deletes existing data.');
+    process.exit(1);
+  }
   await connectDB();
   await Promise.all([User.deleteMany({}), Service.deleteMany({}), Incident.deleteMany({})]);
 
-  const admin = await User.create({ name: 'Demo Admin', email: 'admin@pulseboard.dev', role: 'admin', passwordHash: await bcrypt.hash('Admin1234', 12) });
-  const member = await User.create({ name: 'Demo Member', email: 'member@pulseboard.dev', role: 'member', passwordHash: await bcrypt.hash('Member1234', 12) });
+  const admin = await User.create({
+    name: 'Demo Admin',
+    email: 'admin@pulseboard.dev',
+    role: 'admin',
+    passwordHash: await bcrypt.hash('Admin1234', 12),
+  });
+  const member = await User.create({
+    name: 'Demo Member',
+    email: 'member@pulseboard.dev',
+    role: 'member',
+    passwordHash: await bcrypt.hash('Member1234', 12),
+  });
 
   const [api, db, web, search] = await Service.create([
     { name: 'Public API', environment: 'production', description: 'REST gateway', owner: admin._id },
@@ -25,11 +40,24 @@ const ago = (h) => new Date(Date.now() - h * H);
   ]);
 
   const mk = (service, title, severity, startH, resolveH, by) => ({
-    title, service: service._id, severity, createdBy: by._id, startedAt: ago(startH),
-    status: resolveH === null ? 'investigating' : 'resolved', resolvedAt: resolveH === null ? null : ago(resolveH),
+    title,
+    service: service._id,
+    severity,
+    createdBy: by._id,
+    startedAt: ago(startH),
+    status: resolveH === null ? 'investigating' : 'resolved',
+    resolvedAt: resolveH === null ? null : ago(resolveH),
     timeline: [
       { message: 'Incident opened', statusChange: 'open', author: by._id, at: ago(startH) },
-      ...(resolveH === null ? [{ message: 'Investigating elevated error rates', statusChange: 'investigating', author: by._id, at: ago(startH - 0.5) }]
+      ...(resolveH === null
+        ? [
+            {
+              message: 'Investigating elevated error rates',
+              statusChange: 'investigating',
+              author: by._id,
+              at: ago(startH - 0.5),
+            },
+          ]
         : [{ message: 'Incident resolved', statusChange: 'resolved', author: by._id, at: ago(resolveH) }]),
     ],
   });
@@ -46,4 +74,7 @@ const ago = (h) => new Date(Date.now() - h * H);
 
   console.log('Seeded. Login: admin@pulseboard.dev / Admin1234');
   await mongoose.disconnect();
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});

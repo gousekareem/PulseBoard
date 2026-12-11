@@ -11,7 +11,9 @@ export function errorMessage(err) {
 }
 
 let onUnauthorized = () => {};
-export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn; };
+export const setUnauthorizedHandler = (fn) => {
+  onUnauthorized = fn;
+};
 
 api.interceptors.response.use(
   (r) => r,

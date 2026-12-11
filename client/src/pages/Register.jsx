@@ -12,7 +12,12 @@ export default function Register() {
   const { register: signUp } = useAuth();
   const nav = useNavigate();
   const [serverError, setServerError] = useState('');
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({ resolver: zodResolver(registerSchema) });
+  const {
+    register,
+    handleSubmit,
+    setError,
+    formState: { errors, isSubmitting },
+  } = useForm({ resolver: zodResolver(registerSchema) });
 
   const onSubmit = async (values) => {
     setServerError('');
@@ -30,13 +35,30 @@ export default function Register() {
       <h1 className="mb-1 text-2xl font-bold text-indigo-700">Create account</h1>
       <p className="mb-6 text-sm text-slate-500">The first account on a fresh install becomes the admin.</p>
       <form onSubmit={handleSubmit(onSubmit)} className="card space-y-4" noValidate>
-        {serverError && <div role="alert" className="rounded bg-red-50 p-2 text-sm text-red-700">{serverError}</div>}
-        <Field label="Name" error={errors.name}><input className="input" autoComplete="name" {...register('name')} /></Field>
-        <Field label="Email" error={errors.email}><input className="input" type="email" autoComplete="email" {...register('email')} /></Field>
-        <Field label="Password" error={errors.password}><input className="input" type="password" autoComplete="new-password" {...register('password')} /></Field>
-        <button className="btn-primary w-full" disabled={isSubmitting}>{isSubmitting ? 'Creating…' : 'Create account'}</button>
+        {serverError && (
+          <div role="alert" className="rounded bg-red-50 p-2 text-sm text-red-700">
+            {serverError}
+          </div>
+        )}
+        <Field label="Name" error={errors.name}>
+          <input className="input" autoComplete="name" {...register('name')} />
+        </Field>
+        <Field label="Email" error={errors.email}>
+          <input className="input" type="email" autoComplete="email" {...register('email')} />
+        </Field>
+        <Field label="Password" error={errors.password}>
+          <input className="input" type="password" autoComplete="new-password" {...register('password')} />
+        </Field>
+        <button className="btn-primary w-full" disabled={isSubmitting}>
+          {isSubmitting ? 'Creating…' : 'Create account'}
+        </button>
       </form>
-      <p className="mt-4 text-center text-sm">Already registered? <Link className="text-indigo-600 underline" to="/login">Sign in</Link></p>
+      <p className="mt-4 text-center text-sm">
+        Already registered?{' '}
+        <Link className="text-indigo-600 underline" to="/login">
+          Sign in
+        </Link>
+      </p>
     </div>
   );
 }

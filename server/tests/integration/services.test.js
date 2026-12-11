@@ -61,9 +61,35 @@ describe('services', () => {
   test('cannot delete a service with open incidents', async () => {
     const { agent } = await signedInAgent();
     const svc = (await agent.post('/api/v1/services').send({ name: 'Core' })).body.data;
-    const inc = (await agent.post('/api/v1/incidents').send({ title: 'Down', service: svc._id, severity: 'SEV2' })).body.data;
+    const inc = (await agent.post('/api/v1/incidents').send({ title: 'Down', service: svc._id, severity: 'SEV2' })).body
+      .data;
     expect((await agent.delete(`/api/v1/services/${svc._id}`)).status).toBe(409);
     await agent.post(`/api/v1/incidents/${inc._id}/resolve`).send({});
     expect((await agent.delete(`/api/v1/services/${svc._id}`)).status).toBe(200);
+  });
+  test('status is derived: API accepts only operational/maintenance, maintenance survives incidents, leaving it re-syncs', async () => {
+    const { agent } = await signedInAgent();
+    const svc = (await agent.post('/api/v1/services').send({ name: 'Core' })).body.data;
+    expect((await agent.patch(`/api/v1/services/${svc._id}`).send({ status: 'outage' })).status).toBe(400);
+
+    const maint = await agent.patch(`/api/v1/services/${svc._id}`).send({ status: 'maintenance' });
+    expect(maint.status).toBe(200);
+    expect(maint.body.data.status).toBe('maintenance');
+
+    await agent.post('/api/v1/incidents').send({ title: 'Disk pressure', service: svc._id, severity: 'SEV2' });
+    expect((await agent.get(`/api/v1/services/${svc._id}`)).body.data.status).toBe('maintenance');
+
+    const back = await agent.patch(`/api/v1/services/${svc._id}`).send({ status: 'operational' });
+    expect(back.body.data.status).toBe('degraded'); // open incident wins once maintenance ends
+  });
+
+  test('deleting a service also removes its resolved incident history', async () => {
+    const { agent } = await signedInAgent();
+    const svc = (await agent.post('/api/v1/services').send({ name: 'Temp' })).body.data;
+    const inc = (await agent.post('/api/v1/incidents').send({ title: 'Blip', service: svc._id, severity: 'SEV3' })).body
+      .data;
+    await agent.post(`/api/v1/incidents/${inc._id}/resolve`).send({});
+    expect((await agent.delete(`/api/v1/services/${svc._id}`)).status).toBe(200);
+    expect((await agent.get(`/api/v1/incidents/${inc._id}`)).status).toBe(404);
   });
 });

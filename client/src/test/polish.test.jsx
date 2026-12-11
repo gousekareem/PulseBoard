@@ -11,7 +11,10 @@ describe('summarize (status banner logic)', () => {
     expect(summarize({}).tone).toBe('neutral');
     expect(summarize({ operational: 3 })).toEqual({ tone: 'green', text: 'All systems operational' });
     expect(summarize({ operational: 2, degraded: 1 }).tone).toBe('amber');
-    expect(summarize({ operational: 1, degraded: 1, outage: 2 })).toEqual({ tone: 'red', text: 'Outage: 2 services down' });
+    expect(summarize({ operational: 1, degraded: 1, outage: 2 })).toEqual({
+      tone: 'red',
+      text: 'Outage: 2 services down',
+    });
     expect(summarize({ operational: 1, maintenance: 1 }).tone).toBe('sky');
     expect(summarize({ outage: 1 }).text).toBe('Outage: 1 service down');
   });
@@ -28,9 +31,13 @@ describe('useDebounce', () => {
     rerender({ v: 'ab' });
     rerender({ v: 'abc' });
     expect(result.current).toBe('a');
-    act(() => { vi.advanceTimersByTime(299); });
+    act(() => {
+      vi.advanceTimersByTime(299);
+    });
     expect(result.current).toBe('a');
-    act(() => { vi.advanceTimersByTime(1); });
+    act(() => {
+      vi.advanceTimersByTime(1);
+    });
     expect(result.current).toBe('abc');
     vi.useRealTimers();
   });
@@ -48,7 +55,11 @@ describe('usePageTitle', () => {
 describe('Modal', () => {
   it('closes on Escape and via the close button', async () => {
     const onClose = vi.fn();
-    render(<Modal title="Demo" onClose={onClose}><p>body</p></Modal>);
+    render(
+      <Modal title="Demo" onClose={onClose}>
+        <p>body</p>
+      </Modal>
+    );
     await userEvent.keyboard('{Escape}');
     expect(onClose).toHaveBeenCalledTimes(1);
     await userEvent.click(screen.getByRole('button', { name: /close/i }));

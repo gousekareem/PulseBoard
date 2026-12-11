@@ -3,7 +3,7 @@ services:
     image: mongo:7
     volumes: [mongo_data:/data/db]
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      test: ['CMD', 'mongosh', '--quiet', '--eval', "db.adminCommand('ping')"]
       interval: 5s
       retries: 10
 
@@ -16,13 +16,13 @@ services:
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in your shell or a .env file next to docker-compose.yml}
       CLIENT_ORIGIN: http://localhost:8080
       TRUST_PROXY: 1
-      COOKIE_SECURE: "false"   # app is served over http://localhost; set true behind HTTPS
+      COOKIE_SECURE: 'false' # app is served over http://localhost; set true behind HTTPS
     depends_on:
       mongo: { condition: service_healthy }
 
   client:
     build: ./client
-    ports: ["8080:80"]
+    ports: ['8080:80']
     depends_on: [server]
 
 volumes:

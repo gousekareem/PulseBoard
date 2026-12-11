@@ -12,8 +12,12 @@ describe('API without a database', () => {
   });
 
   test.each([
-    ['get', '/api/v1/services'], ['post', '/api/v1/services'], ['get', '/api/v1/incidents'],
-    ['post', '/api/v1/incidents'], ['get', '/api/v1/metrics/overview'], ['get', '/api/v1/auth/me'],
+    ['get', '/api/v1/services'],
+    ['post', '/api/v1/services'],
+    ['get', '/api/v1/incidents'],
+    ['post', '/api/v1/incidents'],
+    ['get', '/api/v1/metrics/overview'],
+    ['get', '/api/v1/auth/me'],
   ])('%s %s requires authentication', async (method, url) => {
     const res = await request(app)[method](url);
     expect(res.status).toBe(401);
@@ -27,7 +31,9 @@ describe('API without a database', () => {
   });
 
   test('operator injection payload is stripped and rejected', async () => {
-    const res = await request(app).post('/api/v1/auth/login').send({ email: { $gt: '' }, password: 'x' });
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: { $gt: '' }, password: 'x' });
     expect(res.status).toBe(400);
   });
 
@@ -40,7 +46,9 @@ describe('API without a database', () => {
   });
 
   test('oversized body is rejected with 413', async () => {
-    const res = await request(app).post('/api/v1/auth/login').send({ email: 'a@b.io', password: 'x'.repeat(80000) });
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: 'a@b.io', password: 'x'.repeat(80000) });
     expect(res.status).toBe(413);
   });
 
@@ -54,7 +62,9 @@ describe('validator schemas', () => {
     const ok = v.incidentCreate.safeParse({ title: 'Disk full', service: 'a'.repeat(24), severity: 'SEV1' });
     expect(ok.success).toBe(true);
     expect(v.incidentCreate.safeParse({ title: 'Disk full', service: 'xyz', severity: 'SEV1' }).success).toBe(false);
-    expect(v.incidentCreate.safeParse({ title: 'Disk full', service: 'a'.repeat(24), severity: 'P0' }).success).toBe(false);
+    expect(v.incidentCreate.safeParse({ title: 'Disk full', service: 'a'.repeat(24), severity: 'P0' }).success).toBe(
+      false
+    );
   });
   test('query coercion, defaults and caps', () => {
     expect(v.incidentQuery.parse({})).toMatchObject({ page: 1, limit: 10 });
@@ -73,5 +83,22 @@ describe('environment config', () => {
     const env = require('../../src/config/env');
     expect(env.trustProxy).toBe(0);
     expect(env.cookieSecure).toBe(false);
+  });
+});
+
+describe('readiness and extra validation without a database', () => {
+  test('/ready is 503 when MongoDB is not connected, /health stays 200', async () => {
+    const ready = await request(app).get('/api/v1/ready');
+    expect(ready.status).toBe(503);
+    expect(ready.body).toEqual({ success: false, message: 'Database not connected', errors: [] });
+    expect((await request(app).get('/api/v1/health')).status).toBe(200);
+  });
+
+  test('passwords longer than 72 characters are rejected (bcrypt ignores the rest)', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/register')
+      .send({ name: 'Long', email: 'l@x.io', password: `a1${'x'.repeat(71)}` });
+    expect(res.status).toBe(400);
+    expect(res.body.errors.map((e) => e.field)).toContain('password');
   });
 });

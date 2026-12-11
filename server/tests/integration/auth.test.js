@@ -15,11 +15,22 @@ describe('auth', () => {
   });
 
   test('sets httpOnly cookie and /me works with it', async () => {
-    const res = await request(app).post('/api/v1/auth/register').send({ name: 'Ann', email: 'ann@x.io', password: 'Passw0rdX' });
+    const res = await request(app)
+      .post('/api/v1/auth/register')
+      .send({ name: 'Ann', email: 'ann@x.io', password: 'Passw0rdX' });
     expect(res.status).toBe(201);
     expect(res.headers['set-cookie'][0]).toMatch(/HttpOnly/i);
     const me = await request(app).get('/api/v1/auth/me').set('Cookie', res.headers['set-cookie']);
     expect(me.body.data.email).toBe('ann@x.io');
+  });
+
+  test('session cookie lifetime matches the 7-day token lifetime', async () => {
+    const res = await request(app)
+      .post('/api/v1/auth/register')
+      .send({ name: 'Cy', email: 'cy@x.io', password: 'Passw0rdX' });
+    const maxAge = Number(/Max-Age=(\d+)/i.exec(res.headers['set-cookie'][0])[1]);
+    expect(maxAge).toBeGreaterThan(7 * 24 * 3600 - 60);
+    expect(maxAge).toBeLessThanOrEqual(7 * 24 * 3600);
   });
 
   test('rejects weak password and bad email with field errors', async () => {
@@ -31,7 +42,9 @@ describe('auth', () => {
 
   test('duplicate email -> 409', async () => {
     await signedInAgent({ email: 'dup@x.io' });
-    const res = await request(app).post('/api/v1/auth/register').send({ name: 'Dup', email: 'DUP@x.io', password: 'Passw0rdX' });
+    const res = await request(app)
+      .post('/api/v1/auth/register')
+      .send({ name: 'Dup', email: 'DUP@x.io', password: 'Passw0rdX' });
     expect(res.status).toBe(409);
   });
 
@@ -48,7 +61,9 @@ describe('auth', () => {
 
   test('NoSQL operator injection in login is neutralised', async () => {
     await signedInAgent({ email: 'inj@x.io' });
-    const res = await request(app).post('/api/v1/auth/login').send({ email: { $gt: '' }, password: { $gt: '' } });
+    const res = await request(app)
+      .post('/api/v1/auth/login')
+      .send({ email: { $gt: '' }, password: { $gt: '' } });
     expect(res.status).toBe(400);
   });
 

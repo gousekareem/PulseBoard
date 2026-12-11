@@ -23,7 +23,9 @@ function renderAt(path, routes) {
   return render(
     <QueryClientProvider client={qc}>
       <MemoryRouter initialEntries={[path]}>
-        <ToastProvider><AuthProvider>{routes}</AuthProvider></ToastProvider>
+        <ToastProvider>
+          <AuthProvider>{routes}</AuthProvider>
+        </ToastProvider>
       </MemoryRouter>
     </QueryClientProvider>
   );
@@ -34,7 +36,12 @@ beforeEach(() => vi.clearAllMocks());
 describe('Login page', () => {
   it('shows client-side validation errors and does not call the API', async () => {
     authApi.me.mockRejectedValue(new Error('401'));
-    renderAt('/login', <Routes><Route path="/login" element={<Login />} /></Routes>);
+    renderAt(
+      '/login',
+      <Routes>
+        <Route path="/login" element={<Login />} />
+      </Routes>
+    );
     await userEvent.click(await screen.findByRole('button', { name: /sign in/i }));
     expect(await screen.findByText('Enter a valid email')).toBeInTheDocument();
     expect(screen.getByText('Password is required')).toBeInTheDocument();
@@ -44,7 +51,12 @@ describe('Login page', () => {
   it('shows the server error on bad credentials', async () => {
     authApi.me.mockRejectedValue(new Error('401'));
     authApi.login.mockRejectedValue({ userMessage: 'Invalid email or password' });
-    renderAt('/login', <Routes><Route path="/login" element={<Login />} /></Routes>);
+    renderAt(
+      '/login',
+      <Routes>
+        <Route path="/login" element={<Login />} />
+      </Routes>
+    );
     await userEvent.type(await screen.findByLabelText('Email'), 'a@b.io');
     await userEvent.type(screen.getByLabelText('Password'), 'whatever1');
     await userEvent.click(screen.getByRole('button', { name: /sign in/i }));
@@ -55,19 +67,39 @@ describe('Login page', () => {
 describe('ProtectedRoute', () => {
   it('redirects unauthenticated users to /login', async () => {
     authApi.me.mockRejectedValue(new Error('401'));
-    renderAt('/secret', (
+    renderAt(
+      '/secret',
       <Routes>
         <Route path="/login" element={<div>LOGIN PAGE</div>} />
-        <Route path="/secret" element={<ProtectedRoute><div>SECRET</div></ProtectedRoute>} />
+        <Route
+          path="/secret"
+          element={
+            <ProtectedRoute>
+              <div>SECRET</div>
+            </ProtectedRoute>
+          }
+        />
       </Routes>
-    ));
+    );
     expect(await screen.findByText('LOGIN PAGE')).toBeInTheDocument();
     expect(screen.queryByText('SECRET')).not.toBeInTheDocument();
   });
 
   it('renders children for an authenticated user', async () => {
     authApi.me.mockResolvedValue({ id: '1', name: 'Ann', role: 'admin' });
-    renderAt('/secret', <Routes><Route path="/secret" element={<ProtectedRoute><div>SECRET</div></ProtectedRoute>} /></Routes>);
+    renderAt(
+      '/secret',
+      <Routes>
+        <Route
+          path="/secret"
+          element={
+            <ProtectedRoute>
+              <div>SECRET</div>
+            </ProtectedRoute>
+          }
+        />
+      </Routes>
+    );
     expect(await screen.findByText('SECRET')).toBeInTheDocument();
   });
 });
@@ -80,21 +112,49 @@ describe('Incidents list', () => {
   });
 
   it('renders incidents with severity and status', async () => {
-    incidentsApi.list.mockResolvedValue({ ...base, total: 1, items: [{ _id: 'i1', title: 'DB latency', severity: 'SEV1', status: 'open', startedAt: new Date().toISOString(), service: { name: 'Billing' } }] });
-    renderAt('/incidents', <Routes><Route path="/incidents" element={<Incidents />} /></Routes>);
+    incidentsApi.list.mockResolvedValue({
+      ...base,
+      total: 1,
+      items: [
+        {
+          _id: 'i1',
+          title: 'DB latency',
+          severity: 'SEV1',
+          status: 'open',
+          startedAt: new Date().toISOString(),
+          service: { name: 'Billing' },
+        },
+      ],
+    });
+    renderAt(
+      '/incidents',
+      <Routes>
+        <Route path="/incidents" element={<Incidents />} />
+      </Routes>
+    );
     expect(await screen.findByText('DB latency')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /DB latency/ })).toHaveTextContent('SEV1');
   });
 
   it('shows an empty state', async () => {
     incidentsApi.list.mockResolvedValue({ items: [], ...base });
-    renderAt('/incidents', <Routes><Route path="/incidents" element={<Incidents />} /></Routes>);
+    renderAt(
+      '/incidents',
+      <Routes>
+        <Route path="/incidents" element={<Incidents />} />
+      </Routes>
+    );
     expect(await screen.findByText('No incidents found')).toBeInTheDocument();
   });
 
   it('shows an error state with retry', async () => {
     incidentsApi.list.mockRejectedValueOnce({ userMessage: 'Cannot reach the server' });
-    renderAt('/incidents', <Routes><Route path="/incidents" element={<Incidents />} /></Routes>);
+    renderAt(
+      '/incidents',
+      <Routes>
+        <Route path="/incidents" element={<Incidents />} />
+      </Routes>
+    );
     expect(await screen.findByRole('alert')).toHaveTextContent('Cannot reach the server');
     incidentsApi.list.mockResolvedValue({ items: [], ...base });
     await userEvent.click(screen.getByRole('button', { name: /retry/i }));
