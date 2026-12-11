@@ -1,78 +1,274 @@
-# ◉ PulseBoard
+# 🚀 PulseBoard
+
+<div align="center">
+
+### Service Health & Incident Management Platform
+
+**Know what's down. Understand why. Restore service faster.**
+
+A full-stack MERN application that helps engineering teams monitor service health, manage incidents, collaborate through incident timelines, and track operational metrics from one centralized dashboard.
+
+<br/>
 
 [![CI](https://github.com/gousekareem/PulseBoard/actions/workflows/ci.yml/badge.svg)](https://github.com/gousekareem/PulseBoard/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=node.js&logoColor=white)
-![Stack](https://img.shields.io/badge/stack-MongoDB%20%C2%B7%20Express%20%C2%B7%20React%20%C2%B7%20Node-4f46e5)
+![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
+![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-blue)
 
-**A service health and incident tracker for small engineering teams, built with the MERN stack.**
+<br/>
 
-Teams often track outages in chat threads and spreadsheets. PulseBoard keeps it in one place: register the services you run, open incidents against them, post timeline updates, resolve them, and watch uptime and MTTR (mean time to resolve) on a dashboard. Built for the Frigga Cloud technical assessment.
+[✨ Features](#-features) · [📸 Screenshots](#-screenshots) · [🏗️ Architecture](#️-architecture) · [⚡ Quick Start](#-quick-start) · [🧪 Testing](#-testing) · [📡 API](#-api-reference)
 
-## Screenshots
+</div>
 
-_Captured from the running app with the demo seed data._
+---
 
-| Dashboard                                    | Incidents                                    |
-| -------------------------------------------- | -------------------------------------------- |
-| ![Dashboard](docs/screenshots/dashboard.png) | ![Incidents](docs/screenshots/incidents.png) |
+## 📌 Overview
 
-| Services                                     | Sign in                                |
-| -------------------------------------------- | -------------------------------------- |
-| ![Services](docs/screenshots/services.png)   | ![Sign in](docs/screenshots/login.png) |
+Engineering teams often manage outages through scattered chat messages, spreadsheets, and manual status updates. PulseBoard brings service health and incident management into one organized workspace.
 
-Also: [registration screen](docs/screenshots/signup.png).
+With PulseBoard, teams can:
 
-## Quick start
+- Register and manage services across multiple environments.
+- Create incidents with severity levels from SEV1 to SEV3.
+- Track incident progress through a structured lifecycle.
+- Maintain an append-only timeline of incident updates.
+- Automatically derive service health from open incidents.
+- Monitor uptime, incident trends, and Mean Time To Resolution (MTTR).
+- Search, filter, and paginate service and incident records.
 
-Requires **Node.js 20.19+** (22 LTS recommended) and a MongoDB database (local, Docker or [Atlas](https://www.mongodb.com/atlas)).
+**Built with the MERN stack for the Frigga Cloud technical assessment.**
 
-```bash
-git clone https://github.com/gousekareem/PulseBoard.git && cd PulseBoard
-npm run install:all
-cp server/.env.example server/.env      # Windows PowerShell: Copy-Item server/.env.example server/.env
-# edit server/.env: set MONGO_URI and a long random JWT_SECRET
-npm run seed                            # optional demo data (wipes the target database!)
-npm run dev:server                      # terminal 1 -> http://localhost:5000  (Swagger: /api/docs)
-npm run dev:client                      # terminal 2 -> http://localhost:5173
+---
+
+## 📸 Screenshots
+
+A look at the application interface, captured from the running application using demo seed data.
+
+### Dashboard & Incident Management
+
+| Dashboard | Incidents |
+|:---:|:---:|
+| ![PulseBoard Dashboard](docs/screenshots/dashboard.png) | ![Incident Management](docs/screenshots/incidents.png) |
+| **Operational overview** | **Incident tracking** |
+
+### Incident Details & Service Health
+
+| Incident Detail & Timeline | Services |
+|:---:|:---:|
+| ![Incident detail and timeline](docs/screenshots/incident-detail.png) | ![Service management](docs/screenshots/services.png) |
+| **Incident investigation history** | **Service health management** |
+
+### Incident Creation & Authentication
+
+| New Incident Modal | Login |
+|:---:|:---:|
+| ![New Incident Modal](docs/screenshots/new-incident-modal.png) | ![PulseBoard Login](docs/screenshots/login.png) |
+| **Create and report incidents** | **Secure authentication** |
+
+### Registration
+
+<div align="center">
+
+![PulseBoard Registration](docs/screenshots/signup.png)
+
+**New account registration**
+
+</div>
+
+---
+
+## ✨ Features
+
+### 📊 Operational Dashboard
+
+- Centralized service health overview.
+- Headline operational status banner.
+- Open incidents grouped by severity.
+- Incidents-per-day trend visualization.
+- Mean Time To Resolution (MTTR).
+- Per-service uptime percentage.
+
+### 🖥️ Service Management
+
+- Create, view, update, and delete services.
+- Organize services by environment:
+  - Production
+  - Staging
+  - Development
+- Track service ownership.
+- Enforce role-based permissions.
+- Prevent duplicate service names within the same environment.
+
+### 🚨 Incident Management
+
+- Create incidents with SEV1, SEV2, and SEV3 severity.
+- Track incident status through a defined lifecycle.
+- Assign incidents to users.
+- Edit incident severity.
+- Reopen resolved incidents.
+- Maintain an append-only incident update timeline.
+- Search, filter, and paginate incidents.
+
+### 💚 Automatic Service Health
+
+Service status is derived from its open incidents:
+
+| Condition | Service Status |
+|:---|:---|
+| Any open SEV1 incident | 🔴 Outage |
+| Other open incidents exist | 🟡 Degraded |
+| No open incidents | 🟢 Operational |
+| Service manually placed into maintenance | 🔵 Maintenance |
+
+Health is recalculated when relevant incident or service changes occur. Maintenance status is preserved during automatic health synchronization.
+
+### 🔐 Authentication & Authorization
+
+- User registration and login.
+- JWT-based authentication.
+- HTTP-only authentication cookies.
+- Password hashing using bcrypt.
+- Admin and member roles.
+- Ownership checks for service editing.
+- Admin-only service deletion.
+
+### 🎨 User Experience
+
+- Responsive application layout.
+- Loading skeletons.
+- Empty and error states.
+- Retry actions.
+- Toast notifications.
+- Confirmation dialogs.
+- Keyboard Escape support for modals.
+- Application-level error boundary.
+- Page-specific document titles.
+- Debounced search inputs.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+|:---|:---|
+| Frontend | React 19, Vite, React Router |
+| Data Fetching | TanStack Query, Axios |
+| Forms & Validation | React Hook Form, Zod |
+| Styling | Tailwind CSS v4 |
+| Visualization | Recharts |
+| Backend | Node.js, Express 5 |
+| Database | MongoDB, Mongoose |
+| Authentication | JWT, bcryptjs |
+| Security | Helmet, CORS, express-rate-limit |
+| Logging | Pino |
+| API Documentation | Swagger UI |
+| Backend Testing | Jest, Supertest |
+| Frontend Testing | Vitest, React Testing Library |
+| Code Quality | ESLint, Prettier |
+| Containerization | Docker, Docker Compose |
+| CI/CD | GitHub Actions, Dependabot |
+
+---
+
+## 🏗️ Architecture
+
+PulseBoard follows a layered architecture that separates the frontend, HTTP handling, business logic, and persistence.
+
+```mermaid
+flowchart TD
+    A["React Frontend"] --> B["Express REST API"]
+    B --> C["Zod Validation"]
+    C --> D["Controllers"]
+    D --> E["Service Layer"]
+    E --> F["Mongoose Models"]
+    F --> G[("MongoDB")]
+
+    style A fill:#61DAFB,color:#111
+    style B fill:#222,color:#fff
+    style G fill:#47A248,color:#fff
 ```
 
-Demo login after seeding: `admin@pulseboard.dev` / `Admin1234`. Without seeding, register in the UI: the first account becomes admin.
-
-## Features
-
-- **Dashboard:** headline status banner, open incidents by severity, incidents-per-day trend, MTTR, per-service uptime %.
-- **Services:** create, edit, delete and list services per environment (production / staging / development). Owners and admins edit; only admins delete; unique `{name, environment}`.
-- **Incidents:** severity SEV1-SEV3, lifecycle `open -> investigating -> identified -> resolved` (resolved incidents can be reopened), assignee, editable severity, append-only timeline.
-- **Derived service health:** a service's status follows its open incidents (any SEV1 -> `outage`, otherwise any open incident -> `degraded`, otherwise `operational`), and services can be put into `maintenance`.
-- **Auth and roles:** register / login / logout, JWT in an httpOnly cookie, bcrypt. First account is `admin`, later ones are `member`.
-- **Search, filters, pagination** on services and incidents; incident filters live in the URL; search inputs are debounced.
-- **UX:** loading skeletons, empty and error states with retry, toasts, confirm dialogs, modals that close with Escape, a top-level error boundary, per-page titles, responsive layout (checked down to 390 px width).
-
-## Tech stack
-
-| Layer     | Tools                                                                                              |
-| --------- | -------------------------------------------------------------------------------------------------- |
-| Frontend  | React 19, Vite, React Router, TanStack Query, React Hook Form + Zod, Tailwind CSS v4, Recharts, Axios |
-| Backend   | Node.js, Express 5, Mongoose, Zod, JWT, bcryptjs, helmet, cors, express-rate-limit, pino, Swagger UI |
-| Database  | MongoDB                                                                                            |
-| Testing   | Jest + Supertest (API), Vitest + React Testing Library (UI)                                        |
-| Tooling   | ESLint (server and client), Prettier, Docker Compose, GitHub Actions, Dependabot                   |
-
-## Architecture
+### Backend Request Flow
 
 ```text
-React SPA (Vite) --/api/v1 JSON--> Express API --Mongoose--> MongoDB
- pages · hooks · api client         route -> validator (Zod) -> controller -> service -> model
+Incoming HTTP Request
+        |
+        v
+Express Route
+        |
+        v
+Zod Validation
+        |
+        v
+Controller
+        |
+        v
+Business Service
+        |
+        v
+Mongoose Model
+        |
+        v
+MongoDB
+        |
+        v
+Standardized API Response
 ```
+
+### Project Structure
 
 ```text
-server/src    config · models · validators · middleware · routes · controllers · services · utils · docs
-server/tests  unit (no database) · integration (needs MongoDB)
-client/src    api · components · context · hooks · pages · schemas · utils · test
-docs/         TESTING.md · CODE0_LOG.md · screenshots/
+PulseBoard/
+│
+├── client/
+│   ├── src/
+│   │   ├── api/
+│   │   ├── components/
+│   │   ├── context/
+│   │   ├── hooks/
+│   │   ├── pages/
+│   │   ├── schemas/
+│   │   ├── utils/
+│   │   └── test/
+│   └── package.json
+│
+├── server/
+│   ├── src/
+│   │   ├── config/
+│   │   ├── models/
+│   │   ├── validators/
+│   │   ├── middleware/
+│   │   ├── routes/
+│   │   ├── controllers/
+│   │   ├── services/
+│   │   ├── utils/
+│   │   └── docs/
+│   ├── tests/
+│   └── package.json
+│
+├── docs/
+│   ├── screenshots/
+│   ├── TESTING.md
+│   └── CODE0_LOG.md
+│
+├── .github/
+│   └── workflows/
+│       └── ci.yml
+│
+├── docker-compose.yml
+├── package.json
+└── README.md
 ```
 
-### Incident lifecycle
+---
+
+## 🔄 Incident Lifecycle
+
+Incidents follow a controlled state-transition workflow.
 
 ```mermaid
 stateDiagram-v2
@@ -80,148 +276,523 @@ stateDiagram-v2
     open --> investigating
     open --> identified
     open --> resolved
+
     investigating --> open
     investigating --> identified
     investigating --> resolved
+
     identified --> investigating
     identified --> resolved
-    resolved --> investigating : reopen
+
+    resolved --> investigating : Reopen
 ```
 
-### How service health is derived
+### Service Health Derivation
 
 ```mermaid
 flowchart TD
-    A[Incident created, edited, resolved or reopened,<br/>or the service is edited] --> B{Service in maintenance?}
-    B -- yes --> C[Status left unchanged]
-    B -- no --> D{Any open SEV1?}
-    D -- yes --> E[outage]
-    D -- no --> F{Any open incident?}
-    F -- yes --> G[degraded]
-    F -- no --> H[operational]
+    A["Incident or service changes"] --> B{"Service in maintenance?"}
+
+    B -->|Yes| C["Preserve maintenance status"]
+    B -->|No| D{"Any open SEV1?"}
+
+    D -->|Yes| E["OUTAGE"]
+    D -->|No| F{"Any open incident?"}
+
+    F -->|Yes| G["DEGRADED"]
+    F -->|No| H["OPERATIONAL"]
+
+    style E fill:#dc2626,color:#fff
+    style G fill:#d97706,color:#fff
+    style H fill:#16a34a,color:#fff
+    style C fill:#2563eb,color:#fff
 ```
 
-### Engineering notes and trade-offs
+---
 
-- **Layering:** controllers only handle HTTP; business rules (transition table, status derivation, uptime and MTTR maths) live in `services/` as small pure functions so they are unit-tested without HTTP or a database.
-- **Validation:** every body, query and param goes through Zod before reaching a controller; one error handler returns `{ success, message, errors[] }` for every failure.
-- **Embedded timeline:** updates live inside the incident document. They are always read with the incident, are append-only and bounded in practice; at very high volume they would move to their own collection.
-- **Derived, not stored, health:** service status is recomputed from open incidents on every change instead of being edited by hand, so it cannot silently drift. The API only lets you set `operational` or `maintenance`.
-- **Uptime definition:** the incident intervals of a service are clamped to the window, merged (overlaps are not double counted) and divided by the window. The window starts at the service's creation date for services younger than the window. Every open incident counts as downtime regardless of severity, so treat the figure as "incident-free time" rather than a measured availability SLA.
-- **MTTR definition:** mean of `resolvedAt - startedAt` over incidents resolved in the window; a reopened incident keeps its original `startedAt`.
-- **Cookies, not localStorage:** the token is in an httpOnly, SameSite=Lax cookie (`Secure` in production), so scripts cannot read it. The cookie lifetime always equals the token lifetime.
-- **With more time:** active health probes, real-time updates, per-team tenancy with invite-only registration, token revocation, and a separate timeline collection.
+## ⚡ Quick Start
 
-## Configuration
+### Prerequisites
 
-`server/.env` (see `server/.env.example`):
+Install the following:
 
-| Variable         | Purpose                                                                                  |
-| ---------------- | ---------------------------------------------------------------------------------------- |
-| `MONGO_URI`      | MongoDB connection string                                                                |
-| `JWT_SECRET`     | Long random secret. Placeholder values are rejected when `NODE_ENV=production`           |
-| `JWT_EXPIRES_IN` | Token (and cookie) lifetime, default `7d`                                                |
-| `PORT`           | API port, default `5000`                                                                 |
-| `CLIENT_ORIGIN`  | Allowed CORS origin, default `http://localhost:5173`                                     |
-| `TRUST_PROXY`    | Number of reverse proxies in front of the API (default `1` in production, else `0`)     |
-| `COOKIE_SECURE`  | Override the `Secure` cookie flag (needed to run the production build over plain HTTP)   |
+- **Node.js:** 20.19+ (Node.js 22 LTS recommended).
+- **npm:** Included with Node.js.
+- **MongoDB:** Local installation, Docker, or MongoDB Atlas.
+- **Git:** For cloning the repository.
 
-Generate a secret: `openssl rand -hex 32` (macOS/Linux/Git Bash) or, in PowerShell, `-join ((48..57)+(97..122) | Get-Random -Count 48 | % {[char]$_})`.
-
-> **Seed warning:** `npm run seed` deletes all users, services and incidents in the database it points at (and refuses to run when `NODE_ENV=production`). Use a disposable database.
-
-## Docker
-
-Runs MongoDB, the API and the UI (nginx serving the React build and proxying `/api/` to the API).
+### 1. Clone the repository
 
 ```bash
-# 1. create a .env file next to docker-compose.yml with a real secret (placeholders are rejected):
-#    JWT_SECRET=<output of the generator above>
-docker compose up --build        # UI: http://localhost:8080
-docker compose down              # stop
+git clone https://github.com/gousekareem/PulseBoard.git
+
+cd PulseBoard
 ```
 
-The compose file sets `TRUST_PROXY=1` and `COOKIE_SECURE=false` because the stack is served over plain `http://localhost`; set `COOKIE_SECURE=true` behind HTTPS. MongoDB is not published to the host. The verification record is in [`docs/TESTING.md`](docs/TESTING.md).
-
-## Testing
+### 2. Install dependencies
 
 ```bash
-npm test                    # server + client
-npm run lint                # ESLint (server and client)
-npm run format:check        # Prettier
-npm run build               # client production build
+npm run install:all
 ```
 
-- Server tests that need no database (validation, auth gate, security headers, error shapes, uptime/MTTR/status maths, environment guards) always run.
-- The **integration** suites (`auth`, `services`, `incidents`, `metrics`) need MongoDB. By default they use `mongodb-memory-server`, which downloads a mongod binary on first run. To use your own instance set `TEST_MONGO_URI`; the tests then run in a throw-away database `pulseboard_test_<pid>` (selected with `dbName`, so Atlas URIs with query strings work) and drop it afterwards.
+### 3. Configure environment variables
 
-  ```powershell
-  $env:TEST_MONGO_URI="mongodb://127.0.0.1:27017"; npm --prefix server test     # Windows PowerShell
-  ```
+Copy the example environment file.
 
-  ```bash
-  TEST_MONGO_URI=mongodb://127.0.0.1:27017 npm --prefix server test            # macOS / Linux
-  ```
+**Windows PowerShell:**
 
-- CI (`.github/workflows/ci.yml`) runs the format check, server lint + tests against a MongoDB service container, and client lint + tests + build on every push.
+```powershell
+Copy-Item server/.env.example server/.env
+```
 
-Test scope, the manual checklist and the verification record are in [`docs/TESTING.md`](docs/TESTING.md).
+**macOS / Linux:**
 
-## API
+```bash
+cp server/.env.example server/.env
+```
 
-Interactive docs at `/api/docs`. Base path `/api/v1`.
+Open `server/.env` and configure your database connection and JWT secret.
 
-| Resource                       | Description                                                    |
-| ------------------------------ | -------------------------------------------------------------- |
-| `/auth/register`, `/login`, `/logout`, `/me` | Authentication                                   |
-| `/users`                       | Name/email/role list (for assignee pickers)                    |
-| `/services`                    | List, create, read, update, delete (admin) services            |
-| `/incidents`                   | List (filters, search, pagination), create, read, edit         |
-| `/incidents/:id/updates`       | Post a timeline update, optionally changing status             |
-| `/incidents/:id/resolve`       | Resolve an incident                                            |
-| `/metrics/overview`            | Dashboard data                                                 |
-| `/metrics/services/:id/uptime` | Uptime for one service                                         |
-| `/health`, `/ready`            | Liveness; readiness (503 while MongoDB is disconnected)        |
+```env
+MONGO_URI=mongodb://127.0.0.1:27017/pulseboard
+JWT_SECRET=replace_with_a_long_random_secret
+JWT_EXPIRES_IN=7d
+PORT=5000
+CLIENT_ORIGIN=http://localhost:5173
+```
 
-Status codes: 200 OK, 201 created, 400 validation, 401 unauthenticated, 403 forbidden, 404 not found, 409 conflict, 429 rate limited.
+Use a securely generated random secret. Do not commit `.env` files or real secrets to Git.
 
-## Security
+### 4. Optional: Seed demo data
 
-- bcrypt (cost 12); equal-time login path for unknown emails; passwords limited to 72 characters (bcrypt's limit)
-- JWT in an httpOnly, SameSite=Lax cookie (`Secure` in production); cookie lifetime tied to the token
-- Zod validation on all input; `$`/`.` operator keys stripped from bodies, params and queries; 50 KB body limit
-- helmet security headers on API responses; CORS restricted to the configured origin
-- rate limiting: 30 requests per 15 minutes per IP on login/register, 300 per minute on the API
-- role and ownership checks; generic login error message; no stack traces in production responses
-- secrets come from environment variables; `.env` is git-ignored; placeholder JWT secrets are rejected in production
-- `npm audit` reports 0 known vulnerabilities in production dependencies at the time of packaging
+```bash
+npm run seed
+```
 
-## Known limitations
+> ⚠️ **Important:** The seed command deletes existing users, services, and incidents in its target database before inserting demo data. Use a disposable database. It refuses to run in production.
 
-- **Open registration and flat permissions:** anyone who can reach the app can register as a `member`, and any signed-in member can edit, reopen or resolve any incident. Only service deletion is admin-only, and service edits need ownership or admin.
-- **Uptime is incident-based:** it is derived from recorded incidents (not active probes), and every open incident counts as downtime whatever its severity.
-- **No token revocation:** logout clears the cookie, but a copied token stays valid until it expires.
-- **Race conditions:** there are no transactions. Two simultaneous first registrations could both become admin, and two simultaneous resolves could both pass the "already resolved" check.
-- Deleting a service also deletes its resolved incident history.
-- The dashboard polls every 30 s (no real-time push); no email or Slack notifications.
-- Single tenant; no password reset and no user-management screen.
-- Incident timelines are embedded in the incident document.
-- The nginx container serves the SPA without security headers (helmet protects the API only).
+Demo credentials after seeding:
 
-## AI development experience (Code0)
+| Field | Value |
+|:---|:---|
+| Email | `admin@pulseboard.dev` |
+| Password | `Admin1234` |
 
-I used the **Code0 VS Code extension** (configured with OpenRouter) as a code-analysis assistant. Other AI assistants were also used for planning, scaffolding, review and documentation; this section covers only the activities carried out with Code0. Each suggestion was checked against the actual source before it was accepted.
+Without demo seeding, register through the application. The first registered account becomes an administrator.
 
-1. **Understanding the incident lifecycle:** had Code0 explain `incidentService.js` (transitions, validation, error paths, how open incidents drive service status); I then read the transition table and sync logic myself to confirm it.
-2. **Finding a test-coverage gap:** Code0 reviewed the incident integration tests and flagged untested service-status recalculation (SEV1 resolved while a SEV3 stays open). I fixed the syntax of its suggested test, ran it, and added it as a regression test.
-3. **Spotting a low-risk refactor:** Code0 found the duplicated lookup-and-404 code in `update()`, `addUpdate()` and `resolve()` and proposed a `findIncidentOrThrow(id)` helper (correctly leaving `getById()` alone). I applied it and re-ran the tests and lint.
+### 5. Start the backend
 
-Prompts, outputs, what I verified and what I changed are in [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md).
+Open terminal 1:
 
-## Documentation
+```bash
+npm run dev:server
+```
 
-| Document                                 | Description                                                  |
-| ---------------------------------------- | ------------------------------------------------------------ |
-| [`docs/TESTING.md`](docs/TESTING.md)     | Test scope, verification record and manual checklist         |
-| [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md) | Code0 activity log                                           |
-| `/api/docs`                              | Swagger UI served by the API                                 |
+Backend:
+
+```text
+http://localhost:5000
+```
+
+Swagger documentation:
+
+```text
+http://localhost:5000/api/docs
+```
+
+### 6. Start the frontend
+
+Open terminal 2:
+
+```bash
+npm run dev:client
+```
+
+Frontend:
+
+```text
+http://localhost:5173
+```
+
+**PulseBoard is now running locally.**
+
+---
+
+## ⚙️ Configuration
+
+Environment variables are configured in `server/.env`.
+
+| Variable | Description | Default |
+|:---|:---|:---|
+| `MONGO_URI` | MongoDB connection string | Required |
+| `JWT_SECRET` | JWT signing secret | Required |
+| `JWT_EXPIRES_IN` | JWT and cookie lifetime | `7d` |
+| `PORT` | API server port | `5000` |
+| `CLIENT_ORIGIN` | Allowed frontend origin | `http://localhost:5173` |
+| `TRUST_PROXY` | Number of trusted reverse proxies | `0` outside production |
+| `COOKIE_SECURE` | Override Secure cookie flag | Environment-dependent |
+
+Generate a strong secret:
+
+**macOS / Linux / Git Bash:**
+
+```bash
+openssl rand -hex 32
+```
+
+**Windows PowerShell:**
+
+```powershell
+$bytes = New-Object byte[] 48
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+$rng.GetBytes($bytes)
+[Convert]::ToBase64String($bytes)
+$rng.Dispose()
+```
+
+---
+
+## 🐳 Docker Deployment
+
+PulseBoard includes Docker Compose configuration for running the application stack:
+
+- MongoDB database.
+- Express API.
+- React production build served through Nginx.
+
+### Start the stack
+
+Create a `.env` file next to `docker-compose.yml` and configure a real `JWT_SECRET`.
+
+```env
+JWT_SECRET=your_secure_random_secret
+```
+
+Build and start:
+
+```bash
+docker compose up --build
+```
+
+Open the application:
+
+```text
+http://localhost:8080
+```
+
+Stop the stack:
+
+```bash
+docker compose down
+```
+
+### Docker Notes
+
+- Nginx serves the React production build.
+- Nginx proxies `/api/` requests to the backend.
+- MongoDB is not published directly to the host.
+- `TRUST_PROXY=1` is configured for the reverse-proxy setup.
+- `COOKIE_SECURE=false` is used for local HTTP. Enable secure cookies when deploying behind HTTPS.
+
+See [`docs/TESTING.md`](docs/TESTING.md) for the verification record.
+
+---
+
+## 🧪 Testing
+
+PulseBoard includes backend unit tests, backend integration tests, and frontend component tests.
+
+### Run the complete test suite
+
+```bash
+npm test
+```
+
+### Run lint
+
+```bash
+npm run lint
+```
+
+### Check formatting
+
+```bash
+npm run format:check
+```
+
+### Build the frontend
+
+```bash
+npm run build
+```
+
+### Integration tests with MongoDB
+
+Integration suites cover:
+
+- Authentication.
+- Services.
+- Incidents.
+- Metrics.
+
+By default, the integration tests use `mongodb-memory-server`, which downloads a MongoDB binary on its first run.
+
+To use a local MongoDB instance:
+
+**Windows PowerShell:**
+
+```powershell
+$env:TEST_MONGO_URI="mongodb://127.0.0.1:27017"
+npm --prefix server test
+```
+
+**macOS / Linux:**
+
+```bash
+TEST_MONGO_URI=mongodb://127.0.0.1:27017 npm --prefix server test
+```
+
+Tests use a throw-away database named `pulseboard_test_<pid>` and remove it afterward.
+
+### Continuous Integration
+
+GitHub Actions runs automated checks on every push:
+
+- Prettier formatting verification.
+- Backend ESLint.
+- Backend tests against a MongoDB service container.
+- Frontend ESLint.
+- Frontend tests.
+- Frontend production build.
+
+Workflow:
+
+[`.github/workflows/ci.yml`](.github/workflows/ci.yml)
+
+Detailed test scope, manual verification checklist, and test records:
+
+[`docs/TESTING.md`](docs/TESTING.md)
+
+---
+
+## 📡 API Reference
+
+Interactive API documentation is available through Swagger UI:
+
+```text
+http://localhost:5000/api/docs
+```
+
+Base API path:
+
+```text
+/api/v1
+```
+
+### Main Endpoints
+
+| Endpoint | Method | Description |
+|:---|:---|:---|
+| `/auth/register` | POST | Register a user |
+| `/auth/login` | POST | Authenticate a user |
+| `/auth/logout` | POST | Log out |
+| `/auth/me` | GET | Get current user |
+| `/users` | GET | List users for assignee selection |
+| `/services` | GET | List services |
+| `/services` | POST | Create a service |
+| `/services/:id` | GET | Get a service |
+| `/services/:id` | PATCH | Update a service |
+| `/services/:id` | DELETE | Delete a service |
+| `/incidents` | GET | List and filter incidents |
+| `/incidents` | POST | Create an incident |
+| `/incidents/:id` | GET | Get incident details |
+| `/incidents/:id` | PATCH | Update an incident |
+| `/incidents/:id/updates` | POST | Add a timeline update |
+| `/incidents/:id/resolve` | POST | Resolve an incident |
+| `/metrics/overview` | GET | Dashboard metrics |
+| `/metrics/services/:id/uptime` | GET | Service uptime |
+| `/health` | GET | Liveness check |
+| `/ready` | GET | Readiness check |
+
+### HTTP Status Codes
+
+| Code | Meaning |
+|:---:|:---|
+| `200` | OK |
+| `201` | Created |
+| `400` | Validation error |
+| `401` | Unauthenticated |
+| `403` | Forbidden |
+| `404` | Resource not found |
+| `409` | Conflict |
+| `429` | Rate limit exceeded |
+
+---
+
+## 🔐 Security
+
+Security controls implemented in PulseBoard include:
+
+- Password hashing using bcrypt with cost factor 12.
+- JWT authentication through HTTP-only cookies.
+- SameSite=Lax cookie configuration.
+- Secure cookies in production.
+- Zod validation for request bodies, parameters, and queries.
+- Removal of MongoDB operator keys from untrusted input.
+- Request body size limit of 50 KB.
+- Helmet security headers on API responses.
+- CORS restricted to the configured frontend origin.
+- Rate limiting for authentication and general API requests.
+- Role-based authorization and ownership checks.
+- Generic authentication error messages.
+- No stack traces in production error responses.
+- Environment-based secrets with production placeholder checks.
+
+The `.env` file is excluded from version control.
+
+---
+
+## 🧠 Engineering Decisions & Trade-offs
+
+### Layered backend architecture
+
+HTTP handling and business logic are separated. Controllers handle requests and responses, while service modules contain the business rules.
+
+### Zod validation
+
+Request bodies, query parameters, and route parameters are validated before controller execution.
+
+### Embedded incident timeline
+
+Timeline updates are embedded in the incident document. This keeps incident history available alongside the incident itself. A separate collection could be considered for very high-volume deployments.
+
+### Derived service health
+
+Service health is recalculated from open incidents rather than manually maintained, reducing the risk of inconsistent status.
+
+### Uptime calculation
+
+Uptime is calculated from incident intervals:
+
+1. Clamp incident intervals to the requested reporting window.
+2. Merge overlapping intervals.
+3. Calculate total downtime without double-counting overlaps.
+4. Divide incident-free time by the reporting window.
+
+Every open incident counts as downtime regardless of severity. This is an incident-based estimate, not active-probe availability monitoring.
+
+### MTTR calculation
+
+MTTR is calculated as the mean of `resolvedAt - startedAt` for incidents resolved within the reporting window. A reopened incident retains its original `startedAt`.
+
+### Cookie-based authentication
+
+The JWT is stored in an HTTP-only cookie rather than local storage, preventing JavaScript from directly reading the token.
+
+---
+
+## ⚠️ Known Limitations
+
+The following are known design limitations and potential future improvements:
+
+- **Open registration:** Anyone who can reach the application can register as a member.
+- **Flat incident permissions:** Any signed-in member can edit, reopen, or resolve incidents.
+- **No token revocation:** Logout clears the cookie, but an already copied token remains valid until expiration.
+- **Concurrency:** Database transactions are not used for simultaneous first registrations or incident resolutions.
+- **Service deletion:** Deleting a service also deletes its resolved incident history.
+- **No active health probes:** Uptime is derived from recorded incidents.
+- **Polling:** The dashboard polls every 30 seconds instead of using real-time push updates.
+- **No notifications:** Email and Slack notifications are not implemented.
+- **Single tenant:** Multi-team tenancy is not implemented.
+- **No password reset:** Password recovery is not currently available.
+- **No user-management screen:** User administration is limited.
+- **Embedded timeline:** Incident updates are stored in the incident document.
+- **Nginx security headers:** The Nginx SPA container does not add the same security headers as the API's Helmet middleware.
+
+---
+
+## 🤖 AI Development Experience — Code0
+
+I used the **Code0 VS Code extension**, configured with OpenRouter, as a code-analysis assistant. Other AI assistants were also used for planning, scaffolding, review, and documentation.
+
+The Code0 activities documented here were checked against the actual source code before accepting suggestions.
+
+### Activity 1 — Understanding the incident lifecycle
+
+Used Code0 to explain `incidentService.js`, including:
+
+- Incident status transitions.
+- Validation rules.
+- Error handling.
+- How open incidents drive service health.
+
+The transition table and synchronization logic were then reviewed manually.
+
+### Activity 2 — Identifying a test coverage gap
+
+Code0 reviewed the incident integration tests and identified an untested service-status recalculation scenario:
+
+**Resolving a SEV1 incident while a SEV3 incident remains open.**
+
+The suggested test was corrected, executed, and added as a regression test.
+
+### Activity 3 — Refactoring duplicated lookup logic
+
+Code0 identified duplicated incident lookup and not-found handling in:
+
+- `update()`
+- `addUpdate()`
+- `resolve()`
+
+A private helper, `findIncidentOrThrow(id)`, was introduced to centralize the repeated logic while leaving `getById()` unchanged.
+
+Tests and lint were rerun after the refactor.
+
+**Full activity log:** [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md)
+
+---
+
+## 📚 Documentation
+
+| Document | Description |
+|:---|:---|
+| [`README.md`](README.md) | Project overview and setup |
+| [`docs/TESTING.md`](docs/TESTING.md) | Test scope and verification record |
+| [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md) | Code0 activity log |
+| `/api/docs` | Interactive Swagger API documentation |
+
+---
+
+## 🚀 Future Improvements
+
+Potential areas for further development:
+
+- Active service health monitoring.
+- Real-time incident updates using WebSockets.
+- Email and Slack notifications.
+- Multi-tenant team workspaces.
+- Incident audit history.
+- Token revocation and session management.
+- Password reset and user administration.
+- Dedicated incident timeline storage.
+- Expanded deployment security headers.
+
+---
+
+## 👨‍💻 Author
+
+**Shaik Kareem**
+
+GitHub: [@gousekareem](https://github.com/gousekareem)
+
+Project: [PulseBoard](https://github.com/gousekareem/PulseBoard)
+
+---
+
+<div align="center">
+
+### ⭐ If you find PulseBoard interesting, consider giving the repository a star!
+
+**Built with React · Express · MongoDB · Node.js**
+
+</div>
