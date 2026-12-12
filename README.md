@@ -1,9 +1,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg">
-  <img alt="PulseBoard: Service Health and Incident Management Platform" src="docs/assets/banner-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/banner-light.svg">
+  <img alt="PulseBoard: Service Health and Incident Management Platform" src="docs/banner-light.svg" width="100%">
 </picture>
 
 A full-stack MERN application that helps engineering teams monitor service health, manage incidents, collaborate through incident timelines, and track operational metrics from one dashboard.
@@ -222,9 +222,9 @@ PulseBoard uses a layered architecture that separates HTTP handling, validation,
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/request-flow-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/request-flow-light.svg">
-  <img alt="Backend request flow: browser, route, validation, controller, service, model, MongoDB" src="docs/assets/request-flow-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/request-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/request-flow-light.svg">
+  <img alt="Backend request flow: browser, route, validation, controller, service, model, MongoDB" src="docs/request-flow-light.svg" width="100%">
 </picture>
 
 </div>
@@ -270,7 +270,7 @@ PulseBoard/
 |   `-- package.json
 |
 |-- docs/
-|   |-- assets/             README graphics
+|   |-- *.svg               README graphics
 |   |-- screenshots/
 |   |-- TESTING.md
 |   `-- CODE0_LOG.md
@@ -292,9 +292,9 @@ How a user moves through the application. The red marker shows where a SEV1 inci
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/navigation-flow-dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/assets/navigation-flow-light.svg">
-  <img alt="Application navigation: login, dashboard, services, incidents, incident detail" src="docs/assets/navigation-flow-light.svg" width="100%">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/navigation-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/navigation-flow-light.svg">
+  <img alt="Application navigation: login, dashboard, services, incidents, incident detail" src="docs/navigation-flow-light.svg" width="100%">
 </picture>
 
 </div>
