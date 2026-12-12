@@ -1,272 +1,316 @@
-# 🚀 PulseBoard
-
 <div align="center">
 
-### Service Health & Incident Management Platform
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/banner-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/banner-light.svg">
+  <img alt="PulseBoard: Service Health and Incident Management Platform" src="docs/assets/banner-light.svg" width="100%">
+</picture>
 
-**Know what's down. Understand why. Restore service faster.**
-
-A full-stack MERN application that helps engineering teams monitor service health, manage incidents, collaborate through incident timelines, and track operational metrics from one centralized dashboard.
-
-<br/>
+A full-stack MERN application that helps engineering teams monitor service health, manage incidents, collaborate through incident timelines, and track operational metrics from one dashboard.
 
 [![CI](https://github.com/gousekareem/PulseBoard/actions/workflows/ci.yml/badge.svg)](https://github.com/gousekareem/PulseBoard/actions/workflows/ci.yml)
 ![Node.js](https://img.shields.io/badge/Node.js-20.19%2B-339933?logo=node.js&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)
 ![Express](https://img.shields.io/badge/Express-5-000000?logo=express&logoColor=white)
-![MongoDB](https://img.shields.io/badge/MongoDB-Database-47A248?logo=mongodb&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Mongoose-47A248?logo=mongodb&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
-![License](https://img.shields.io/badge/License-MIT-blue)
 
-<br/>
+**[Live Demo](https://pulseboard-frontend-pl84.onrender.com)**
+&nbsp;|&nbsp;
+**[Demo Video](https://drive.google.com/file/d/1vcb0pu-ithCauGH2zWBJzF5E-1P-o5EP/view?usp=sharing)**
+&nbsp;|&nbsp;
+**[API Readiness](https://pulseboard-api-jm96.onrender.com/api/v1/ready)**
 
-[✨ Features](#-features) · [📸 Screenshots](#-screenshots) · [🏗️ Architecture](#️-architecture) · [⚡ Quick Start](#-quick-start) · [🧪 Testing](#-testing) · [📡 API](#-api-reference)
+<br>
+
+[Overview](#overview) &nbsp;/&nbsp;
+[Live Demo](#live-demo) &nbsp;/&nbsp;
+[Screenshots](#screenshots) &nbsp;/&nbsp;
+[Features](#features) &nbsp;/&nbsp;
+[Architecture](#architecture) &nbsp;/&nbsp;
+[Quick Start](#quick-start) &nbsp;/&nbsp;
+[Testing](#testing) &nbsp;/&nbsp;
+[API](#api-reference) &nbsp;/&nbsp;
+[Limitations](#known-limitations)
 
 </div>
 
 ---
 
-## 📌 Overview
+## Table of contents
 
-Engineering teams often manage outages through scattered chat messages, spreadsheets, and manual status updates. PulseBoard brings service health and incident management into one organized workspace.
+1. [Overview](#overview)
+2. [Live demo](#live-demo)
+3. [Screenshots](#screenshots)
+4. [Features](#features)
+5. [Tech stack](#tech-stack)
+6. [Architecture](#architecture)
+7. [Application navigation](#application-navigation)
+8. [Incident lifecycle and service health](#incident-lifecycle-and-service-health)
+9. [Quick start](#quick-start)
+10. [Configuration](#configuration)
+11. [Docker](#docker)
+12. [Deployment on Render](#deployment-on-render)
+13. [Testing](#testing)
+14. [API reference](#api-reference)
+15. [Security](#security)
+16. [Engineering decisions and trade-offs](#engineering-decisions-and-trade-offs)
+17. [Known limitations](#known-limitations)
+18. [AI development experience](#ai-development-experience)
+19. [Documentation](#documentation)
+20. [Future improvements](#future-improvements)
+21. [Author](#author)
+
+---
+
+## Overview
+
+Engineering teams often manage outages through scattered chat messages, spreadsheets and manual status updates. PulseBoard brings service health and incident management into one organised workspace.
 
 With PulseBoard, teams can:
 
 - Register and manage services across multiple environments.
-- Create incidents with severity levels from SEV1 to SEV3.
-- Track incident progress through a structured lifecycle.
-- Maintain an append-only timeline of incident updates.
-- Automatically derive service health from open incidents.
-- Monitor uptime, incident trends, and Mean Time To Resolution (MTTR).
-- Search, filter, and paginate service and incident records.
+- Open incidents with severity levels from SEV1 to SEV3.
+- Move incidents through a validated lifecycle.
+- Keep an append-only timeline of incident updates.
+- Derive service health automatically from open incidents.
+- Monitor uptime, incident trends and Mean Time To Resolution (MTTR).
+- Search, filter and paginate service and incident records.
 
-**Built with the MERN stack for the Frigga Cloud technical assessment.**
+Built with the MERN stack for the Frigga Cloud technical assessment.
 
 ---
 
-## 📸 Screenshots
+## Live demo
 
-A look at the application interface, captured from the running application using demo seed data.
+| Resource | Link |
+|:---|:---|
+| Live application | https://pulseboard-frontend-pl84.onrender.com |
+| API readiness check | https://pulseboard-api-jm96.onrender.com/api/v1/ready |
+| Demo video | [Google Drive](https://drive.google.com/file/d/1vcb0pu-ithCauGH2zWBJzF5E-1P-o5EP/view?usp=sharing) |
 
-### Dashboard & Incident Management
+> **Note:** The live demo runs on a free hosting tier. After a period of inactivity the first request can take up to a minute while the service wakes up. Registration is open, so please use sample data only. The first registered account becomes an administrator; later accounts are members.
+
+---
+
+## Screenshots
+
+Captured from the running application.
 
 | Dashboard | Incidents |
 |:---:|:---:|
-| ![PulseBoard Dashboard](docs/screenshots/dashboard.png) | ![Incident Management](docs/screenshots/incidents.png) |
+| ![PulseBoard dashboard](docs/screenshots/dashboard.png) | ![Incident list](docs/screenshots/incidents.png) |
 | **Operational overview** | **Incident tracking** |
 
-### Incident Details & Service Health
-
-| Incident Detail & Timeline | Services |
+| Incident detail and timeline | Services |
 |:---:|:---:|
-| ![Incident detail and timeline](docs/screenshots/incident-detail.png) | ![Service management](docs/screenshots/services.png) |
-| **Incident investigation history** | **Service health management** |
+| ![Incident detail and timeline](docs/screenshots/incident-detail.png) | ![Service management](docs/screenshots/Services.png) |
+| **Investigation history** | **Service health management** |
 
-### Incident Creation & Authentication
-
-| New Incident Modal | Login |
+| New incident | Login |
 |:---:|:---:|
-| ![New Incident Modal](docs/screenshots/new-incident-modal.png) | ![PulseBoard Login](docs/screenshots/login.png) |
-| **Create and report incidents** | **Secure authentication** |
-
-### Registration
+| ![New incident dialog](docs/screenshots/new-incident-modal.png) | ![Login page](docs/screenshots/login.png) |
+| **Report an incident** | **Authentication** |
 
 <div align="center">
 
-![PulseBoard Registration](docs/screenshots/signup.png)
+![Registration page](docs/screenshots/signup.png)
 
-**New account registration**
+**Registration**
 
 </div>
 
 ---
 
-## ✨ Features
+## Features
 
-### 📊 Operational Dashboard
+<table>
+<tr>
+<td width="50%" valign="top">
 
-- Centralized service health overview.
-- Headline operational status banner.
+### Operational dashboard
+
+- Headline status banner.
 - Open incidents grouped by severity.
-- Incidents-per-day trend visualization.
+- Incidents-per-day trend chart.
 - Mean Time To Resolution (MTTR).
 - Per-service uptime percentage.
 
-### 🖥️ Service Management
+### Service management
 
-- Create, view, update, and delete services.
-- Organize services by environment:
-  - Production
-  - Staging
-  - Development
-- Track service ownership.
-- Enforce role-based permissions.
-- Prevent duplicate service names within the same environment.
+- Create, view, update and delete services.
+- Environments: production, staging, development.
+- Service ownership tracking.
+- Unique name per environment.
+- Role-based permissions.
 
-### 🚨 Incident Management
+</td>
+<td width="50%" valign="top">
 
-- Create incidents with SEV1, SEV2, and SEV3 severity.
-- Track incident status through a defined lifecycle.
-- Assign incidents to users.
-- Edit incident severity.
-- Reopen resolved incidents.
-- Maintain an append-only incident update timeline.
-- Search, filter, and paginate incidents.
+### Incident management
 
-### 💚 Automatic Service Health
+- Severity levels SEV1, SEV2 and SEV3.
+- Validated status lifecycle.
+- Assignment to users.
+- Severity editing.
+- Reopening of resolved incidents.
+- Append-only update timeline.
+- Search, filter and pagination.
 
-Service status is derived from its open incidents:
+### Authentication and authorization
 
-| Condition | Service Status |
-|:---|:---|
-| Any open SEV1 incident | 🔴 Outage |
-| Other open incidents exist | 🟡 Degraded |
-| No open incidents | 🟢 Operational |
-| Service manually placed into maintenance | 🔵 Maintenance |
-
-Health is recalculated when relevant incident or service changes occur. Maintenance status is preserved during automatic health synchronization.
-
-### 🔐 Authentication & Authorization
-
-- User registration and login.
-- JWT-based authentication.
-- HTTP-only authentication cookies.
-- Password hashing using bcrypt.
+- Registration and login.
+- JWT in an HTTP-only cookie.
+- bcrypt password hashing.
 - Admin and member roles.
-- Ownership checks for service editing.
-- Admin-only service deletion.
+- Ownership checks; admin-only service deletion.
 
-### 🎨 User Experience
+</td>
+</tr>
+</table>
 
-- Responsive application layout.
-- Loading skeletons.
-- Empty and error states.
-- Retry actions.
-- Toast notifications.
-- Confirmation dialogs.
-- Keyboard Escape support for modals.
+### Automatic service health
+
+Service status is derived from its open incidents and recalculated whenever relevant incident or service changes occur.
+
+| Condition | Service status |
+|:---|:---|
+| Any open SEV1 incident | Outage |
+| Other open incidents exist | Degraded |
+| No open incidents | Operational |
+| Service manually placed into maintenance | Maintenance (preserved during synchronisation) |
+
+### User experience
+
+- Responsive layout down to phone width.
+- Loading skeletons, empty states, error states and retry actions.
+- Toast notifications and confirmation dialogs.
+- Escape key closes modals.
 - Application-level error boundary.
 - Page-specific document titles.
 - Debounced search inputs.
 
 ---
 
-## 🛠️ Tech Stack
+## Tech stack
 
 | Layer | Technologies |
 |:---|:---|
 | Frontend | React 19, Vite, React Router |
-| Data Fetching | TanStack Query, Axios |
-| Forms & Validation | React Hook Form, Zod |
+| Data fetching | TanStack Query, Axios |
+| Forms and validation | React Hook Form, Zod |
 | Styling | Tailwind CSS v4 |
-| Visualization | Recharts |
+| Charts | Recharts |
 | Backend | Node.js, Express 5 |
 | Database | MongoDB, Mongoose |
 | Authentication | JWT, bcryptjs |
 | Security | Helmet, CORS, express-rate-limit |
 | Logging | Pino |
-| API Documentation | Swagger UI |
-| Backend Testing | Jest, Supertest |
-| Frontend Testing | Vitest, React Testing Library |
-| Code Quality | ESLint, Prettier |
-| Containerization | Docker, Docker Compose |
-| CI/CD | GitHub Actions, Dependabot |
+| API documentation | Swagger UI |
+| Backend testing | Jest, Supertest |
+| Frontend testing | Vitest, React Testing Library |
+| Code quality | ESLint, Prettier |
+| Containers | Docker, Docker Compose |
+| CI and maintenance | GitHub Actions, Dependabot |
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
-PulseBoard follows a layered architecture that separates the frontend, HTTP handling, business logic, and persistence.
+PulseBoard uses a layered architecture that separates HTTP handling, validation, business rules and persistence.
 
-```mermaid
-flowchart TD
-    A["React Frontend"] --> B["Express REST API"]
-    B --> C["Zod Validation"]
-    C --> D["Controllers"]
-    D --> E["Service Layer"]
-    E --> F["Mongoose Models"]
-    F --> G[("MongoDB")]
+<div align="center">
 
-    style A fill:#61DAFB,color:#111
-    style B fill:#222,color:#fff
-    style G fill:#47A248,color:#fff
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/request-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/request-flow-light.svg">
+  <img alt="Backend request flow: browser, route, validation, controller, service, model, MongoDB" src="docs/assets/request-flow-light.svg" width="100%">
+</picture>
 
-### Backend Request Flow
+</div>
 
-```text
-Incoming HTTP Request
-        |
-        v
-Express Route
-        |
-        v
-Zod Validation
-        |
-        v
-Controller
-        |
-        v
-Business Service
-        |
-        v
-Mongoose Model
-        |
-        v
-MongoDB
-        |
-        v
-Standardized API Response
-```
+| Layer | Responsibility |
+|:---|:---|
+| Route | Maps a URL and method to middleware and a controller. |
+| Validation | Zod schemas validate body, params and query; the result is stored on `req.valid`. |
+| Controller | Translates HTTP into service calls and service results into responses. |
+| Service | Holds business rules such as lifecycle transitions, health derivation and metrics. |
+| Model | Mongoose schemas, indexes and persistence. |
+| Error handler | One central handler returns `{ success, message, errors[] }`. |
 
-### Project Structure
+<details>
+<summary><strong>Project structure</strong></summary>
 
 ```text
 PulseBoard/
-│
-├── client/
-│   ├── src/
-│   │   ├── api/
-│   │   ├── components/
-│   │   ├── context/
-│   │   ├── hooks/
-│   │   ├── pages/
-│   │   ├── schemas/
-│   │   ├── utils/
-│   │   └── test/
-│   └── package.json
-│
-├── server/
-│   ├── src/
-│   │   ├── config/
-│   │   ├── models/
-│   │   ├── validators/
-│   │   ├── middleware/
-│   │   ├── routes/
-│   │   ├── controllers/
-│   │   ├── services/
-│   │   ├── utils/
-│   │   └── docs/
-│   ├── tests/
-│   └── package.json
-│
-├── docs/
-│   ├── screenshots/
-│   ├── TESTING.md
-│   └── CODE0_LOG.md
-│
-├── .github/
-│   └── workflows/
-│       └── ci.yml
-│
-├── docker-compose.yml
-├── package.json
-└── README.md
+|-- client/
+|   |-- src/
+|   |   |-- api/            Axios instance and API calls
+|   |   |-- components/     Shared UI components
+|   |   |-- context/        Authentication context
+|   |   |-- hooks/          Reusable hooks
+|   |   |-- pages/          Route-level pages
+|   |   |-- schemas/        Zod form schemas
+|   |   |-- utils/          Formatting helpers
+|   |   `-- test/           Component and workflow tests
+|   `-- package.json
+|
+|-- server/
+|   |-- src/
+|   |   |-- config/         Environment configuration
+|   |   |-- models/         Mongoose models
+|   |   |-- validators/     Zod request schemas
+|   |   |-- middleware/     Auth, validation, errors
+|   |   |-- routes/         Route definitions
+|   |   |-- controllers/    HTTP layer
+|   |   |-- services/       Business logic
+|   |   |-- utils/          Seed script and helpers
+|   |   `-- docs/           OpenAPI specification
+|   |-- tests/              Unit and integration tests
+|   `-- package.json
+|
+|-- docs/
+|   |-- assets/             README graphics
+|   |-- screenshots/
+|   |-- TESTING.md
+|   `-- CODE0_LOG.md
+|
+|-- .github/workflows/ci.yml
+|-- docker-compose.yml
+|-- package.json
+`-- README.md
 ```
+
+</details>
 
 ---
 
-## 🔄 Incident Lifecycle
+## Application navigation
+
+How a user moves through the application. The red marker shows where a SEV1 incident is reflected.
+
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/navigation-flow-dark.svg">
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/navigation-flow-light.svg">
+  <img alt="Application navigation: login, dashboard, services, incidents, incident detail" src="docs/assets/navigation-flow-light.svg" width="100%">
+</picture>
+
+</div>
+
+Typical walkthrough:
+
+1. Register or log in. The first registered account becomes an administrator.
+2. Create services on the Services page.
+3. Open an incident from the Incidents page and choose the affected service and a severity.
+4. A SEV1 incident turns the dashboard banner red and the service status to Outage.
+5. Post updates on the incident page and move it through its statuses.
+6. Resolve the incident. The service returns to Operational when no other incident remains open.
+
+---
+
+## Incident lifecycle and service health
 
 Incidents follow a controlled state-transition workflow.
 
@@ -287,45 +331,33 @@ stateDiagram-v2
     resolved --> investigating : Reopen
 ```
 
-### Service Health Derivation
+Service health is derived from open incidents every time something relevant changes.
 
 ```mermaid
 flowchart TD
     A["Incident or service changes"] --> B{"Service in maintenance?"}
-
-    B -->|Yes| C["Preserve maintenance status"]
+    B -->|Yes| C["Keep maintenance status"]
     B -->|No| D{"Any open SEV1?"}
-
-    D -->|Yes| E["OUTAGE"]
+    D -->|Yes| E["Outage"]
     D -->|No| F{"Any open incident?"}
-
-    F -->|Yes| G["DEGRADED"]
-    F -->|No| H["OPERATIONAL"]
-
-    style E fill:#dc2626,color:#fff
-    style G fill:#d97706,color:#fff
-    style H fill:#16a34a,color:#fff
-    style C fill:#2563eb,color:#fff
+    F -->|Yes| G["Degraded"]
+    F -->|No| H["Operational"]
 ```
 
 ---
 
-## ⚡ Quick Start
+## Quick start
 
 ### Prerequisites
 
-Install the following:
-
-- **Node.js:** 20.19+ (Node.js 22 LTS recommended).
-- **npm:** Included with Node.js.
-- **MongoDB:** Local installation, Docker, or MongoDB Atlas.
-- **Git:** For cloning the repository.
+- **Node.js** 20.19 or newer (Node.js 22 LTS recommended). npm is included.
+- **MongoDB**: a local install, Docker, or MongoDB Atlas.
+- **Git**.
 
 ### 1. Clone the repository
 
 ```bash
 git clone https://github.com/gousekareem/PulseBoard.git
-
 cd PulseBoard
 ```
 
@@ -337,21 +369,19 @@ npm run install:all
 
 ### 3. Configure environment variables
 
-Copy the example environment file.
-
-**Windows PowerShell:**
+**Windows PowerShell**
 
 ```powershell
 Copy-Item server/.env.example server/.env
 ```
 
-**macOS / Linux:**
+**macOS / Linux**
 
 ```bash
 cp server/.env.example server/.env
 ```
 
-Open `server/.env` and configure your database connection and JWT secret.
+Edit `server/.env`:
 
 ```env
 MONGO_URI=mongodb://127.0.0.1:27017/pulseboard
@@ -361,86 +391,61 @@ PORT=5000
 CLIENT_ORIGIN=http://localhost:5173
 ```
 
-Use a securely generated random secret. Do not commit `.env` files or real secrets to Git.
+Use a securely generated secret. Never commit `.env` files or real secrets.
 
-### 4. Optional: Seed demo data
+### 4. Optional: seed demo data
 
 ```bash
 npm run seed
 ```
 
-> ⚠️ **Important:** The seed command deletes existing users, services, and incidents in its target database before inserting demo data. Use a disposable database. It refuses to run in production.
-
-Demo credentials after seeding:
+> **Warning:** The seed command deletes existing users, services and incidents in its target database before inserting demo data. Use a disposable database. It refuses to run in production.
 
 | Field | Value |
 |:---|:---|
 | Email | `admin@pulseboard.dev` |
 | Password | `Admin1234` |
 
-Without demo seeding, register through the application. The first registered account becomes an administrator.
+Without seeding, register through the application. The first account becomes an administrator.
 
-### 5. Start the backend
-
-Open terminal 1:
+### 5. Start the backend (terminal 1)
 
 ```bash
 npm run dev:server
 ```
 
-Backend:
+- API: http://localhost:5000
+- Swagger documentation: http://localhost:5000/api/docs
 
-```text
-http://localhost:5000
-```
-
-Swagger documentation:
-
-```text
-http://localhost:5000/api/docs
-```
-
-### 6. Start the frontend
-
-Open terminal 2:
+### 6. Start the frontend (terminal 2)
 
 ```bash
 npm run dev:client
 ```
 
-Frontend:
-
-```text
-http://localhost:5173
-```
-
-**PulseBoard is now running locally.**
+- Application: http://localhost:5173
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
-Environment variables are configured in `server/.env`.
+Environment variables are read from `server/.env`.
 
 | Variable | Description | Default |
 |:---|:---|:---|
 | `MONGO_URI` | MongoDB connection string | Required |
-| `JWT_SECRET` | JWT signing secret | Required |
+| `JWT_SECRET` | JWT signing secret; placeholder values are rejected in production | Required |
 | `JWT_EXPIRES_IN` | JWT and cookie lifetime | `7d` |
 | `PORT` | API server port | `5000` |
-| `CLIENT_ORIGIN` | Allowed frontend origin | `http://localhost:5173` |
-| `TRUST_PROXY` | Number of trusted reverse proxies | `0` outside production |
-| `COOKIE_SECURE` | Override Secure cookie flag | Environment-dependent |
+| `CLIENT_ORIGIN` | Allowed frontend origin for CORS | `http://localhost:5173` |
+| `TRUST_PROXY` | Number of trusted reverse proxies | `0`, or `1` in production |
+| `COOKIE_SECURE` | Override the Secure cookie flag | `true` in production |
 
 Generate a strong secret:
-
-**macOS / Linux / Git Bash:**
 
 ```bash
 openssl rand -hex 32
 ```
-
-**Windows PowerShell:**
 
 ```powershell
 $bytes = New-Object byte[] 48
@@ -452,151 +457,103 @@ $rng.Dispose()
 
 ---
 
-## 🐳 Docker Deployment
+## Docker
 
-PulseBoard includes Docker Compose configuration for running the application stack:
+Docker Compose runs the full stack: MongoDB, the Express API, and the React production build served through Nginx.
 
-- MongoDB database.
-- Express API.
-- React production build served through Nginx.
-
-### Start the stack
-
-Create a `.env` file next to `docker-compose.yml` and configure a real `JWT_SECRET`.
+Create a `.env` file next to `docker-compose.yml`:
 
 ```env
 JWT_SECRET=your_secure_random_secret
 ```
 
-Build and start:
-
 ```bash
 docker compose up --build
 ```
 
-Open the application:
+Open http://localhost:8080. Stop the stack with `docker compose down`.
 
-```text
-http://localhost:8080
-```
+- Nginx serves the React build and proxies `/api/` to the backend.
+- MongoDB is not published to the host.
+- `TRUST_PROXY=1` is set for the reverse-proxy setup.
+- `COOKIE_SECURE=false` is used for local HTTP. Use secure cookies behind HTTPS.
 
-Stop the stack:
-
-```bash
-docker compose down
-```
-
-### Docker Notes
-
-- Nginx serves the React production build.
-- Nginx proxies `/api/` requests to the backend.
-- MongoDB is not published directly to the host.
-- `TRUST_PROXY=1` is configured for the reverse-proxy setup.
-- `COOKIE_SECURE=false` is used for local HTTP. Enable secure cookies when deploying behind HTTPS.
-
-See [`docs/TESTING.md`](docs/TESTING.md) for the verification record.
+The verification record is in [`docs/TESTING.md`](docs/TESTING.md).
 
 ---
 
-## 🧪 Testing
+## Deployment on Render
 
-PulseBoard includes backend unit tests, backend integration tests, and frontend component tests.
+The live demo uses two Render services and MongoDB Atlas.
 
-### Run the complete test suite
+| Component | Setup |
+|:---|:---|
+| API | Web Service, root directory `server`, build `npm ci`, start `npm start` |
+| Frontend | Static Site, root directory `client`, build `npm ci && npm run build`, publish `dist` |
+| Database | MongoDB Atlas, network access allowed for the host |
+| Routing | Static-site rewrite rules: `/api/*` to the API service, and `/*` to `/index.html` |
 
-```bash
-npm test
-```
+Because the client calls the API at the relative path `/api/v1`, the rewrite keeps the browser on a single origin, which lets the HTTP-only login cookie work without cross-site cookie settings.
 
-### Run lint
+API environment variables: `NODE_VERSION=22`, `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, and `CLIENT_ORIGIN` set to the frontend URL.
 
-```bash
-npm run lint
-```
+---
 
-### Check formatting
+## Testing
 
-```bash
-npm run format:check
-```
-
-### Build the frontend
+PulseBoard has backend unit tests, backend integration tests and frontend component and workflow tests.
 
 ```bash
-npm run build
+npm test                 # server and client tests
+npm run lint             # ESLint (server and client)
+npm run format:check     # Prettier
+npm run build            # production build of the client
 ```
 
-### Integration tests with MongoDB
+Integration suites cover authentication, services, incidents and metrics. By default they use `mongodb-memory-server`, which downloads a MongoDB binary on first run. To use your own MongoDB:
 
-Integration suites cover:
-
-- Authentication.
-- Services.
-- Incidents.
-- Metrics.
-
-By default, the integration tests use `mongodb-memory-server`, which downloads a MongoDB binary on its first run.
-
-To use a local MongoDB instance:
-
-**Windows PowerShell:**
+**Windows PowerShell**
 
 ```powershell
 $env:TEST_MONGO_URI="mongodb://127.0.0.1:27017"
 npm --prefix server test
 ```
 
-**macOS / Linux:**
+**macOS / Linux**
 
 ```bash
 TEST_MONGO_URI=mongodb://127.0.0.1:27017 npm --prefix server test
 ```
 
-Tests use a throw-away database named `pulseboard_test_<pid>` and remove it afterward.
+Tests use a throw-away database named `pulseboard_test_<pid>` and remove it afterwards.
 
-### Continuous Integration
+### Continuous integration
 
-GitHub Actions runs automated checks on every push:
+GitHub Actions runs three jobs on every push:
 
-- Prettier formatting verification.
-- Backend ESLint.
-- Backend tests against a MongoDB service container.
-- Frontend ESLint.
-- Frontend tests.
-- Frontend production build.
+| Job | Checks |
+|:---|:---|
+| Format | Prettier verification |
+| Server | ESLint and Jest against a MongoDB service container |
+| Client | ESLint, Vitest and the production build |
 
-Workflow:
-
-[`.github/workflows/ci.yml`](.github/workflows/ci.yml)
-
-Detailed test scope, manual verification checklist, and test records:
-
-[`docs/TESTING.md`](docs/TESTING.md)
+Workflow file: [`.github/workflows/ci.yml`](.github/workflows/ci.yml). Test scope, the manual checklist and recorded results: [`docs/TESTING.md`](docs/TESTING.md).
 
 ---
 
-## 📡 API Reference
+## API reference
 
-Interactive API documentation is available through Swagger UI:
+Interactive documentation is available through Swagger UI at `/api/docs`. The base path is `/api/v1`.
 
-```text
-http://localhost:5000/api/docs
-```
-
-Base API path:
-
-```text
-/api/v1
-```
-
-### Main Endpoints
+<details open>
+<summary><strong>Endpoints</strong></summary>
 
 | Endpoint | Method | Description |
-|:---|:---|:---|
+|:---|:---:|:---|
 | `/auth/register` | POST | Register a user |
 | `/auth/login` | POST | Authenticate a user |
 | `/auth/logout` | POST | Log out |
-| `/auth/me` | GET | Get current user |
+| `/auth/me` | GET | Current user |
 | `/users` | GET | List users for assignee selection |
 | `/services` | GET | List services |
 | `/services` | POST | Create a service |
@@ -605,194 +562,141 @@ Base API path:
 | `/services/:id` | DELETE | Delete a service |
 | `/incidents` | GET | List and filter incidents |
 | `/incidents` | POST | Create an incident |
-| `/incidents/:id` | GET | Get incident details |
+| `/incidents/:id` | GET | Incident details |
 | `/incidents/:id` | PATCH | Update an incident |
 | `/incidents/:id/updates` | POST | Add a timeline update |
 | `/incidents/:id/resolve` | POST | Resolve an incident |
 | `/metrics/overview` | GET | Dashboard metrics |
 | `/metrics/services/:id/uptime` | GET | Service uptime |
 | `/health` | GET | Liveness check |
-| `/ready` | GET | Readiness check |
+| `/ready` | GET | Readiness check (503 if the database is not connected) |
 
-### HTTP Status Codes
+</details>
+
+<details>
+<summary><strong>HTTP status codes</strong></summary>
 
 | Code | Meaning |
 |:---:|:---|
-| `200` | OK |
-| `201` | Created |
-| `400` | Validation error |
-| `401` | Unauthenticated |
-| `403` | Forbidden |
-| `404` | Resource not found |
-| `409` | Conflict |
-| `429` | Rate limit exceeded |
+| 200 | OK |
+| 201 | Created |
+| 400 | Validation error |
+| 401 | Unauthenticated |
+| 403 | Forbidden |
+| 404 | Not found |
+| 409 | Conflict |
+| 429 | Rate limit exceeded |
+
+</details>
 
 ---
 
-## 🔐 Security
+## Security
 
-Security controls implemented in PulseBoard include:
-
-- Password hashing using bcrypt with cost factor 12.
-- JWT authentication through HTTP-only cookies.
-- SameSite=Lax cookie configuration.
-- Secure cookies in production.
-- Zod validation for request bodies, parameters, and queries.
-- Removal of MongoDB operator keys from untrusted input.
+- Password hashing with bcrypt, cost factor 12.
+- JWT stored in an HTTP-only, SameSite=Lax cookie; Secure in production.
+- Zod validation of request bodies, parameters and queries.
+- MongoDB operator keys removed from untrusted input.
 - Request body size limit of 50 KB.
 - Helmet security headers on API responses.
 - CORS restricted to the configured frontend origin.
 - Rate limiting for authentication and general API requests.
 - Role-based authorization and ownership checks.
 - Generic authentication error messages.
+- Login takes the same time whether or not the email exists.
 - No stack traces in production error responses.
-- Environment-based secrets with production placeholder checks.
-
-The `.env` file is excluded from version control.
+- Production refuses placeholder JWT secrets.
+- `.env` files are excluded from version control.
 
 ---
 
-## 🧠 Engineering Decisions & Trade-offs
+## Engineering decisions and trade-offs
 
-### Layered backend architecture
+**Layered backend.** Controllers handle HTTP; service modules hold the business rules. This keeps rules testable without HTTP.
 
-HTTP handling and business logic are separated. Controllers handle requests and responses, while service modules contain the business rules.
+**Zod validation.** Request bodies, queries and route parameters are validated before a controller runs.
 
-### Zod validation
+**Embedded incident timeline.** Updates are stored inside the incident document so history is always read with the incident. A separate collection would suit very high-volume deployments.
 
-Request bodies, query parameters, and route parameters are validated before controller execution.
+**Derived service health.** Status is recalculated from open incidents instead of maintained by hand, which prevents inconsistent states.
 
-### Embedded incident timeline
+**Uptime calculation.**
 
-Timeline updates are embedded in the incident document. This keeps incident history available alongside the incident itself. A separate collection could be considered for very high-volume deployments.
-
-### Derived service health
-
-Service health is recalculated from open incidents rather than manually maintained, reducing the risk of inconsistent status.
-
-### Uptime calculation
-
-Uptime is calculated from incident intervals:
-
-1. Clamp incident intervals to the requested reporting window.
+1. Clamp incident intervals to the reporting window, and to the service's age.
 2. Merge overlapping intervals.
-3. Calculate total downtime without double-counting overlaps.
-4. Divide incident-free time by the reporting window.
+3. Total the downtime without double counting.
+4. Divide by the length of the window.
 
 Every open incident counts as downtime regardless of severity. This is an incident-based estimate, not active-probe availability monitoring.
 
-### MTTR calculation
+**MTTR calculation.** The mean of `resolvedAt - startedAt` for incidents resolved within the window. A reopened incident keeps its original `startedAt`.
 
-MTTR is calculated as the mean of `resolvedAt - startedAt` for incidents resolved within the reporting window. A reopened incident retains its original `startedAt`.
-
-### Cookie-based authentication
-
-The JWT is stored in an HTTP-only cookie rather than local storage, preventing JavaScript from directly reading the token.
+**Cookie-based authentication.** The JWT lives in an HTTP-only cookie rather than local storage, so scripts cannot read it.
 
 ---
 
-## ⚠️ Known Limitations
+## Known limitations
 
-The following are known design limitations and potential future improvements:
-
-- **Open registration:** Anyone who can reach the application can register as a member.
-- **Flat incident permissions:** Any signed-in member can edit, reopen, or resolve incidents.
-- **No token revocation:** Logout clears the cookie, but an already copied token remains valid until expiration.
-- **Concurrency:** Database transactions are not used for simultaneous first registrations or incident resolutions.
-- **Service deletion:** Deleting a service also deletes its resolved incident history.
-- **No active health probes:** Uptime is derived from recorded incidents.
-- **Polling:** The dashboard polls every 30 seconds instead of using real-time push updates.
-- **No notifications:** Email and Slack notifications are not implemented.
-- **Single tenant:** Multi-team tenancy is not implemented.
-- **No password reset:** Password recovery is not currently available.
-- **No user-management screen:** User administration is limited.
-- **Embedded timeline:** Incident updates are stored in the incident document.
-- **Nginx security headers:** The Nginx SPA container does not add the same security headers as the API's Helmet middleware.
+- **Open registration:** anyone who can reach the application can register as a member.
+- **Flat incident permissions:** any signed-in member can edit, reopen or resolve incidents.
+- **No token revocation:** logout clears the cookie, but a copied token stays valid until it expires.
+- **Concurrency:** transactions are not used for simultaneous first registrations or incident resolutions.
+- **Service deletion:** deleting a service also deletes its resolved incident history.
+- **No active health probes:** uptime is derived from recorded incidents.
+- **Polling:** the dashboard polls every 30 seconds instead of receiving push updates.
+- **No notifications:** email and Slack notifications are not implemented.
+- **Single tenant:** multi-team tenancy is not implemented.
+- **No password reset or user-management screen.**
+- **Nginx headers:** the Nginx SPA container does not add the security headers that Helmet adds to the API.
 
 ---
 
-## 🤖 AI Development Experience — Code0
+## AI development experience
 
-I used the **Code0 VS Code extension**, configured with OpenRouter, as a code-analysis assistant. Other AI assistants were also used for planning, scaffolding, review, and documentation.
+I used the **Code0 VS Code extension**, configured with OpenRouter, as a code-analysis assistant. Other AI assistants were also used for planning, scaffolding, review and documentation. The activities below are the ones carried out with Code0, and each was checked against the actual source code before a suggestion was accepted.
 
-The Code0 activities documented here were checked against the actual source code before accepting suggestions.
+**Activity 1: understanding the incident lifecycle.** Code0 explained `incidentService.js`, covering status transitions, validation rules, error handling and how open incidents drive service health. I then reviewed the transition table and synchronisation logic manually.
 
-### Activity 1 — Understanding the incident lifecycle
+**Activity 2: finding a test coverage gap.** Code0 reviewed the incident integration tests and identified an untested scenario: resolving a SEV1 incident while a SEV3 incident remains open. The suggested test was corrected, executed and added as a regression test.
 
-Used Code0 to explain `incidentService.js`, including:
+**Activity 3: refactoring duplicated lookup logic.** Code0 found duplicated incident lookup and not-found handling in `update()`, `addUpdate()` and `resolve()`. A private helper, `findIncidentOrThrow(id)`, now centralises it, and `getById()` is unchanged. Tests and lint were rerun after the refactor.
 
-- Incident status transitions.
-- Validation rules.
-- Error handling.
-- How open incidents drive service health.
-
-The transition table and synchronization logic were then reviewed manually.
-
-### Activity 2 — Identifying a test coverage gap
-
-Code0 reviewed the incident integration tests and identified an untested service-status recalculation scenario:
-
-**Resolving a SEV1 incident while a SEV3 incident remains open.**
-
-The suggested test was corrected, executed, and added as a regression test.
-
-### Activity 3 — Refactoring duplicated lookup logic
-
-Code0 identified duplicated incident lookup and not-found handling in:
-
-- `update()`
-- `addUpdate()`
-- `resolve()`
-
-A private helper, `findIncidentOrThrow(id)`, was introduced to centralize the repeated logic while leaving `getById()` unchanged.
-
-Tests and lint were rerun after the refactor.
-
-**Full activity log:** [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md)
+Full log: [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md)
 
 ---
 
-## 📚 Documentation
+## Documentation
 
 | Document | Description |
 |:---|:---|
-| [`README.md`](README.md) | Project overview and setup |
-| [`docs/TESTING.md`](docs/TESTING.md) | Test scope and verification record |
+| [`docs/TESTING.md`](docs/TESTING.md) | Test scope, manual checklist and verification record |
 | [`docs/CODE0_LOG.md`](docs/CODE0_LOG.md) | Code0 activity log |
 | `/api/docs` | Interactive Swagger API documentation |
 
 ---
 
-## 🚀 Future Improvements
-
-Potential areas for further development:
+## Future improvements
 
 - Active service health monitoring.
-- Real-time incident updates using WebSockets.
+- Real-time updates with WebSockets.
 - Email and Slack notifications.
 - Multi-tenant team workspaces.
 - Incident audit history.
 - Token revocation and session management.
 - Password reset and user administration.
 - Dedicated incident timeline storage.
-- Expanded deployment security headers.
+- Security headers on the Nginx container.
 
 ---
 
-## 👨‍💻 Author
+## Author
 
-**Shaik Kareem**
+**Shaik Gouse Kareem**
 
-GitHub: [@gousekareem](https://github.com/gousekareem)
-
-Project: [PulseBoard](https://github.com/gousekareem/PulseBoard)
-
----
+GitHub: [@gousekareem](https://github.com/gousekareem) &nbsp;|&nbsp; Repository: [PulseBoard](https://github.com/gousekareem/PulseBoard)
 
 <div align="center">
 
-### ⭐ If you find PulseBoard interesting, consider giving the repository a star!
-
-**Built with React · Express · MongoDB · Node.js**
+<sub>Built with React, Express, MongoDB and Node.js.</sub>
 
 </div>
